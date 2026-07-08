@@ -1,4 +1,4 @@
-interface Book {
+export interface Book {
 	bookTitle: string;
 	authorName: string[];
 	subject: string[];
