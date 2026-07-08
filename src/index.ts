@@ -1,6 +1,6 @@
 // entry point for all modules and my project 
 import { bookShelf } from "./bookShelf";
-import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./bookQuery";
+import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
 
 // map function filters it out
 console.log(getBeginnerBooks(bookShelf).map((book) => book.bookTitle));
@@ -24,8 +24,8 @@ console.log(totalBooksbyExpert(bookShelf))
 
 // progress ratio's
 const progressRatio = calculateReadingProgress(bookShelf[1]) 
-    if (progressRatio > 1) {
-    console.log(`${progressRatio}%`);
+    if (progressRatio > 0) {
+    console.log(`${progressRatio.toFixed(2)}%, or ${bookShelf[1].pagesRead} out of ${bookShelf[1].pageCount} pages`);
         } else {
             console.log("Get reading!")
         };

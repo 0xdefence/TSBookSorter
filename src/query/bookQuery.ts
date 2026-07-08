@@ -1,4 +1,4 @@
-import { Book } from "./types"
+import { Book } from "../types/types"
 
 export function getBeginnerBooks(books: Book[]): Book[] {
 	return books.filter((book) => book.difficulty === 'beginner')
