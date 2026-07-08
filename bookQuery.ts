@@ -7,3 +7,7 @@ export function getBeginnerBooks(books: Book[]): Book[] {
 export function getPythonBooks(books: Book[]): Book[] {
 	return books.filter((book) => book.subject.includes('Python'))
 }
+
+export function getLLMBooks(books: Book[]): Book[] {
+	return books.filter((book) => book.subject.includes('LLM'))
+}
