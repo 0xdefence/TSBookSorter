@@ -8,7 +8,7 @@ export const bookShelf: Book[] = [
         pageCount: 390,
         summary: 'A programmer\'s guide to artificial intelligence, offering a hands-on introduction to building AI applications using PyTorch and TensorFlow.',
         difficulty: 'intermediate',
-        pagesRead: 0,
+        pagesRead: 15,
     },
     {
         bookTitle: 'Architecting AI Software Systems',
@@ -17,7 +17,7 @@ export const bookShelf: Book[] = [
         pageCount: 320,
         summary: 'Learn how to design scalable and robust software architectures tailored specifically for integrating machine learning models and AI-driven features.',
         difficulty: 'advanced',
-        pagesRead: 0,
+        pagesRead: 1,
     },
     {
         bookTitle: 'Architecting ASP.NET Core Applications',
