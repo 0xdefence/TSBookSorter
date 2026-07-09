@@ -3,8 +3,10 @@ import { bookShelf } from "./data/bookShelf";
 import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
 
 // basic CLI function
-console.log(process.argv)
+const command = process.argv[2]
+console.log(command)
 
+/*
 // map function filters it out
 console.log(getBeginnerBooks(bookShelf).map((book) => book.bookTitle));
 
@@ -33,3 +35,4 @@ const progressRatio = calculateReadingProgress(bookShelf[1]!)
         } else {
             console.log("Get reading!")
         };
+*/
