@@ -4,6 +4,10 @@ import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, 
 
 // basic CLI function
 const command = process.argv[2]
+    (command === 'beginner') || (command === 'Beginner') {
+    if console.log(getBeginnerBooks(bookShelf).map((book) => book.bookTitle));
+    }
+
 console.log(command)
 
 /*
