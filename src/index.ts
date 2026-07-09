@@ -1,6 +1,9 @@
 // entry point for all modules and my project 
-import { bookShelf } from "./bookShelf";
+import { bookShelf } from "./data/bookShelf";
 import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
+
+// basic CLI function
+console.log(process.argv)
 
 // map function filters it out
 console.log(getBeginnerBooks(bookShelf).map((book) => book.bookTitle));
@@ -16,16 +19,17 @@ const result = getLLMBooks(bookShelf)
         };
 
 // isRead, totalBooks and totalBooksbyExpert
-console.log(isRead(bookShelf[0])) 
+// TODO: replace ! with proper narrowing (use if check)
+console.log(isRead(bookShelf[0]!)) 
 
 console.log(totalBookCount(bookShelf))
 
 console.log(totalBooksbyExpert(bookShelf))
 
 // progress ratio's
-const progressRatio = calculateReadingProgress(bookShelf[1]) 
+const progressRatio = calculateReadingProgress(bookShelf[1]!) 
     if (progressRatio > 0) {
-    console.log(`${progressRatio.toFixed(2)}%, or ${bookShelf[1].pagesRead} out of ${bookShelf[1].pageCount} pages`);
+    console.log(`${progressRatio.toFixed(2)}%, or ${bookShelf[1]!.pagesRead} out of ${bookShelf[1]!.pageCount} pages`);
         } else {
             console.log("Get reading!")
         };
