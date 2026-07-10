@@ -1,6 +1,9 @@
 // entry point for all modules and my project 
 import { bookShelf } from "./data/bookShelf";
+import { userBase } from "./data/userBase";
 import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
+import { showBeginnerBooks, showBeginnerUsers } from "./query/userQuery";
+import { Difficulty } from "./types/types";
 
 // map function filters it out
 console.log(getBeginnerBooks(bookShelf).map((book) => book.bookTitle));
@@ -30,3 +33,8 @@ const progressRatio = calculateReadingProgress(bookShelf[1]!)
         } else {
             console.log("Get reading!")
         };
+
+// userbase test command
+console.log(showBeginnerUsers(userBase))
+
+const beginnerBooks = showBeginnerBooks(userBase[0])

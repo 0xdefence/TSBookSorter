@@ -1,8 +1,11 @@
-type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert'; 
+export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert'; 
+export type userID = string;
+export type bookID = string; 
 
 export interface Book {
 	bookTitle: string;
 	authorName: string[];
+	bookID: bookID;
 	subject: string[];
 	pageCount: number;
 	summary: string;
@@ -16,7 +19,7 @@ export interface Book {
 // isLoggedIn: fact RE session, not about user! 
 export interface User {
 	name: string;
-	id: string;
+	userId: userID;
 	email: string;
 	username: string;
 	skillLevel: Difficulty;
