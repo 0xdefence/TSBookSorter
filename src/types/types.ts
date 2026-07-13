@@ -2,13 +2,13 @@ export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 export type userID = string;
 export type bookID = string; 
 export type pagesRead = number;
-export type Subject = string[];
+export type Subject = string;
 
 export interface Book {
 	bookID: bookID;
 	bookTitle: string;
 	authorName: string[];
-	subject: subject;
+	subject: Subject[];
 	pageCount: number;
 	summary: string;
 	difficulty: Difficulty;
