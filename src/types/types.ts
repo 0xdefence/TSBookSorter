@@ -34,3 +34,9 @@ export interface Note {
 	text: string;
 	datestamp: string; 
 }
+
+export interface userLogs {
+    userID: userID;
+    bookID: bookID; // current book on
+    pagesRead: pagesRead; // pagesRead
+}
