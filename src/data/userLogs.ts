@@ -1,9 +1,9 @@
-import { userID, bookID } from "../types/types";
+import { userID, bookID, pagesRead } from "../types/types";
 
 export interface userLogs {
     userID: userID;
     bookID: bookID; // current book on
-    pagesRead: number;
+    pagesRead: pagesRead; // pagesRead
 }
 
 // TODO: booksRead as a calculation

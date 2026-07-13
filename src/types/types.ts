@@ -1,16 +1,17 @@
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert'; 
 export type userID = string;
 export type bookID = string; 
+export type pagesRead = number;
 
 export interface Book {
+	bookID: bookID;
 	bookTitle: string;
 	authorName: string[];
-	bookID: bookID;
 	subject: string[];
 	pageCount: number;
 	summary: string;
 	difficulty: Difficulty;
-	pagesRead: number;
+	pagesRead: pagesRead;
 }
 
 // string for UUIDs 

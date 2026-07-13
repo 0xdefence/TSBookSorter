@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(seq 1 37)"
+    ]
+  }
+}
