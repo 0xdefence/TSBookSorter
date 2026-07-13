@@ -1,14 +1,12 @@
 // entry point for all modules and my project 
 import { bookShelf } from "./data/bookShelf";
-import { userBase } from "./data/userBase";
-import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
-import { showBeginnerBooks, showBeginnerUsers } from "./query/userQuery";
-import { Difficulty } from "./types/types";
+import { getBooksDifficulty, isRead, getBooksSubject, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
+import { notePad } from "./data/notePad";
+import { getNotesbyUser } from "./query/noteQuery";
 
 // map function filters it out
-console.log(getBeginnerBooks(bookShelf).map((book) => book.bookTitle));
-
-console.log(getPythonBooks(bookShelf).map((book) => book.bookTitle));
+console.log(getBooksDifficulty(bookShelf, 'expert').length)
+console.log(getBooksSubject(bookShelf, 'Python').length)
 
 // if/else function
 const result = getLLMBooks(bookShelf) 
@@ -34,7 +32,5 @@ const progressRatio = calculateReadingProgress(bookShelf[1]!)
             console.log("Get reading!")
         };
 
-// userbase test command
-console.log(showBeginnerUsers(userBase))
-
-const beginnerBooks = showBeginnerBooks(userBase[0])
+// get notes by user
+console.log(getNotesbyUser(notePad, "719e3e96-d9a6-4c1d-8618-2d62fb03348b"))  // Grand
