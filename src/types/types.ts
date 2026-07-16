@@ -2,6 +2,7 @@ export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 export type userID = string;
 export type bookID = string; 
 export type pagesRead = number;
+export type pageCount = number;
 export type Subject = string;
 
 export interface Book {
@@ -15,6 +16,13 @@ export interface Book {
 	pagesRead: pagesRead;
 }
 
+export interface CurrentBook {
+	currentBookTitle: string;
+	currentBookPagesRead: pagesRead;
+	currentBookPageCount: pageCount;
+	percentComplete: number;
+};
+
 // string for UUIDs 
 // skillLevel logic: user will have access to books depending on their skillLevel
 // TODO: create a function to retrieve books for the user depending on difficulty level! 
@@ -22,6 +30,7 @@ export interface Book {
 export interface User {
 	name: string;
 	userId: userID;
+	currentBook: CurrentBook;
 	email: string;
 	username: string;
 	skillLevel: Difficulty;
@@ -31,7 +40,7 @@ export interface User {
 export interface Note {
 	userID: userID;
 	bookID: bookID;
-	text: string;
+	noteText: string;
 	datestamp: string; 
 }
 

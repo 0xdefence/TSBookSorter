@@ -2,11 +2,13 @@
 import { bookShelf } from "./data/bookShelf";
 import { getBooksDifficulty, isRead, getBooksSubject, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
 import { notePad } from "./data/notePad";
-import { getNotesbyUser } from "./query/noteQuery";
+import { getNotesbyUser, getNoteTextbyUser } from "./query/notePadQuery";
 
 // map function filters it out
 console.log(getBooksDifficulty(bookShelf, 'expert').length)
 console.log(getBooksSubject(bookShelf, 'Python').length)
+
+console.log(getNoteTextbyUser(notePad, "719e3e96-d9a6-4c1d-8618-2d62fb03348b"))
 
 // if/else function
 const result = getLLMBooks(bookShelf) 
