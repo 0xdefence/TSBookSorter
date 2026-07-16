@@ -2,8 +2,7 @@ import { bookShelf } from "../data/bookShelf";
 import { userLogs } from "../types/types";
 import { User } from "../types/types";
 import { Book } from "../types/types";
-import { bookID } from "../types/types";
-import { CurrentBook } from "../types/types";
+import { ReadingSummary } from "../types/types";
 
 // shows all beginner users, can be replicated across diff difficulties
 export function showBeginnerUsers(user: User[]): User[] {
@@ -19,15 +18,24 @@ export function showBeginnerBooks(user: User): Book[] {
 }
 
 // getUserReadingBooks(users, logs, books)
-export function getUsersReadingBooks(users: User[], logs: userLogs[], getBookID: Book[]): User[] {
-    const getUserLogs = logs.filter((log) => log.bookID === getBookID)
+export function getUsersReadingBooks(users: User[], logs: userLogs[], getBookID: Book): User[] {
+    const getUserLogs = logs.filter((log) => log.bookID === getBookID.bookID)
     const userIDs = getUserLogs.map((log) => log.userID)
-        return users.filter((user) => userIDs.includes(user.userId))
+        return users.filter((user) => userIDs.includes(user.userID))
 }
 
-// getReadingSummary(user, logs, books)
-export function getReadingSummary(users: User[], logs: userLogs[], bookSummary: Book[]): Book[] { 
+// get the current book
+export function getReadingSummary(users: User, logs: userLogs[], books: Book[]): ReadingSummary | undefined {
+    const currentLogs = logs.find((log) => log.userID === users.userID)
+    if (!currentLogs) return undefined;
 
+    const currentBook = books.find((book) => book.bookID === currentLogs?.bookID)
+    if (!currentBook) return undefined;
+
+    return {
+        currentBookTitle: currentBook.bookTitle,
+	    currentBookPagesRead: currentLogs.pagesRead,
+	    currentBookPageCount: currentBook.pageCount,
+	    percentComplete: (currentLogs.pagesRead / currentBook?.pageCount) * 100,
+    }
 }
-
-// getUserSkillLevels(users)

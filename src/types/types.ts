@@ -16,12 +16,12 @@ export interface Book {
 	pagesRead: pagesRead;
 }
 
-export interface CurrentBook {
+export interface ReadingSummary {
 	currentBookTitle: string;
-	currentBookPagesRead: pagesRead;
-	currentBookPageCount: pageCount;
+	currentBookPagesRead: number;
+	currentBookPageCount: number;
 	percentComplete: number;
-};
+}
 
 // string for UUIDs 
 // skillLevel logic: user will have access to books depending on their skillLevel
@@ -30,7 +30,6 @@ export interface CurrentBook {
 export interface User {
 	name: string;
 	userId: userID;
-	currentBook: CurrentBook;
 	email: string;
 	username: string;
 	skillLevel: Difficulty;
