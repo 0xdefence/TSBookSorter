@@ -52,8 +52,10 @@ pipeline/
     002_content.sql
     003_ledger.sql
   tests/
+    __init__.py                   # required — see Task 1 (textstat shadows a namespace pkg)
     conftest.py                   # DB fixture, migration application
     fixtures/
+      __init__.py                 # required — same reason
       make_epub.py                # builds a minimal 3-chapter EPUB
       make_pdf.py                 # builds a small text PDF
       sample.md
@@ -87,7 +89,15 @@ pipeline/
 ```bash
 mkdir -p pipeline/src/kb/parsing pipeline/migrations pipeline/tests/fixtures
 touch pipeline/src/kb/__init__.py pipeline/src/kb/parsing/__init__.py
+touch pipeline/tests/__init__.py pipeline/tests/fixtures/__init__.py
 ```
+
+The two `tests/` `__init__.py` files are **required, not optional**. The `textstat`
+dependency ships its own top-level `tests` package into site-packages, which
+shadows a namespace-package `pipeline/tests` and makes
+`from tests.fixtures.make_epub import ...` resolve to the wrong module. Making
+`tests` and `tests/fixtures` regular packages resolves the local one first.
+Tasks 6, 7 and 11 all import fixture builders this way and will fail without them.
 
 `pipeline/pyproject.toml`:
 
