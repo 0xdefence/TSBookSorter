@@ -7,6 +7,16 @@ node_modules
 # Claude Code worktrees (harness-managed, must never be committed)
 .claude/worktrees/
 
+# Subagent-driven-development scratch (ledgers, briefs, review packages)
+.superpowers/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+pipeline/.env
+
 # Note: package.json, package-lock.json and tsconfig.json are intentionally
 # TRACKED. They were previously ignored, which left fresh clones and git
 # worktrees with no build configuration at all.
