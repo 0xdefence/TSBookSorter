@@ -1,5 +1,12 @@
+# Dependencies
 node_modules
-package-lock.json
-package.json
-tsconfig.json
+
+# OS
 .DS_Store
+
+# Claude Code worktrees (harness-managed, must never be committed)
+.claude/worktrees/
+
+# Note: package.json, package-lock.json and tsconfig.json are intentionally
+# TRACKED. They were previously ignored, which left fresh clones and git
+# worktrees with no build configuration at all.

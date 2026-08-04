@@ -1,0 +1,25 @@
+{
+  "name": "tsbooksorter",
+  "version": "1.0.0",
+  "description": "TS Book Cataloguer",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xdefence/TSBookSorter.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/0xdefence/TSBookSorter/issues"
+  },
+  "homepage": "https://github.com/0xdefence/TSBookSorter#readme",
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2"
+  }
+}
