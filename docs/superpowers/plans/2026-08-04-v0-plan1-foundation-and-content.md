@@ -1477,6 +1477,27 @@ def write_scanned_pdf(path: Path) -> Path:
         pdf.showPage()
     pdf.save()
     return path
+
+
+OUTLINE_CHAPTERS = ["Introduction", "CPU Cache", "Concurrency"]
+
+
+def write_outlined_pdf(path: Path) -> Path:
+    """A three-page PDF with a real outline — one bookmark per page.
+
+    This is the shape a real book takes, and it is the only fixture that
+    exercises the canonical-section path in parse_pdf.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pdf = canvas.Canvas(str(path), pagesize=LETTER)
+    for index, title in enumerate(OUTLINE_CHAPTERS):
+        key = f"ch{index}"
+        pdf.bookmarkPage(key)
+        pdf.addOutlineEntry(title, key, level=0)
+        pdf.drawString(72, 720, f"{title}. Body text for chapter {index}.")
+        pdf.showPage()
+    pdf.save()
+    return path
 ```
 
 - [ ] **Step 2: Write the failing test**
@@ -1490,7 +1511,13 @@ from kb.hashing import normalise_text
 from kb.parsing.base import ParseError
 from kb.parsing.dispatch import parse
 from kb.parsing.pdf import parse_pdf
-from tests.fixtures.make_pdf import PAGES, write_scanned_pdf, write_text_pdf
+from tests.fixtures.make_pdf import (
+    OUTLINE_CHAPTERS,
+    PAGES,
+    write_outlined_pdf,
+    write_scanned_pdf,
+    write_text_pdf,
+)
 
 
 @pytest.fixture
@@ -1529,6 +1556,36 @@ def test_scanned_pdf_is_rejected_loudly(tmp_path):
         parse_pdf(scanned)
 
 
+def test_outlined_pdf_gets_canonical_sections(tmp_path):
+    """The path a real book takes. Without this the canonical branch is untested."""
+    outlined = write_outlined_pdf(tmp_path / "outlined.pdf")
+
+    doc = parse_pdf(outlined)
+
+    assert [s.title for s in doc.sections] == OUTLINE_CHAPTERS
+    assert all(s.origin == "canonical" for s in doc.sections)
+
+
+def test_outlined_pdf_sections_are_contiguous(tmp_path):
+    """Verifies the contiguity constraint on the branch that can actually break it."""
+    outlined = write_outlined_pdf(tmp_path / "outlined.pdf")
+
+    doc = parse_pdf(outlined)
+
+    assert doc.sections[0].char_start == 0
+    assert doc.sections[-1].char_end == len(doc.text)
+    for earlier, later in zip(doc.sections, doc.sections[1:]):
+        assert earlier.char_end == later.char_start
+
+
+def test_parsing_needs_no_database_configuration(tmp_path, monkeypatch):
+    """parse_pdf touches no database, so it must not require KB_DATABASE_URL."""
+    monkeypatch.delenv("KB_DATABASE_URL", raising=False)
+    text = write_text_pdf(tmp_path / "text.pdf")
+
+    assert parse_pdf(text).kind == "pdf"
+
+
 def test_dispatch_selects_parser_by_suffix(text_pdf):
     assert parse(text_pdf).kind == "pdf"
 
@@ -1560,9 +1617,13 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from kb.config import get_settings
 from kb.hashing import hash_bytes
 from kb.parsing.base import ParsedDocument, ParsedSection, ParseError
+
+# A PDF averaging fewer than this many extractable characters per page is treated
+# as scanned. Deliberately a plain default rather than a Settings lookup: parsing
+# touches no database, so it must not require KB_DATABASE_URL to be configured.
+DEFAULT_MIN_CHARS_PER_PAGE = 50
 
 
 def _outline_titles(reader: PdfReader) -> list[tuple[str, int]]:
@@ -1591,7 +1652,9 @@ def _outline_titles(reader: PdfReader) -> list[tuple[str, int]]:
     return entries
 
 
-def parse_pdf(path: Path) -> ParsedDocument:
+def parse_pdf(
+    path: Path, min_chars_per_page: int = DEFAULT_MIN_CHARS_PER_PAGE
+) -> ParsedDocument:
     raw = path.read_bytes()
     try:
         reader = PdfReader(str(path))
@@ -1603,7 +1666,7 @@ def parse_pdf(path: Path) -> ParsedDocument:
         raise ParseError(f"{path}: PDF has no pages")
 
     total_chars = sum(len(t.strip()) for t in page_texts)
-    threshold = get_settings().min_chars_per_page * len(page_texts)
+    threshold = min_chars_per_page * len(page_texts)
     if total_chars < threshold:
         raise ParseError(
             f"{path}: only {total_chars} characters of extractable text across "
