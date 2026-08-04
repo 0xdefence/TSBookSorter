@@ -1,5 +1,13 @@
 import os
 
+# textstat -> nltk pulls in nltk's CWE-427 import guard (nltk/inisec.py), which
+# blocks any import whose resolved path lives under the current working
+# directory. Because uv places .venv inside the project directory, every
+# package in site-packages resolves as "under cwd" and gets blocked — this is
+# unrelated to sys.path safety (PYTHONSAFEPATH/-P do not help; verified). Must
+# be set before anything imports `textstat` (and therefore `kb.traits`).
+os.environ.setdefault("NLTK_DISABLE_IMPORT_SECURITY", "1")
+
 import psycopg
 import pytest
 
