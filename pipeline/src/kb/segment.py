@@ -11,11 +11,15 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from kb.config import get_settings
 from kb.hashing import hash_text, normalise_text
 from kb.parsing.base import ParsedDocument
 
 ChunkStrategy = Literal["canonical_section", "semantic_split", "fixed_window"]
+
+# Deliberately a plain default rather than a Settings lookup: segmentation touches
+# no database, so it must not require KB_DATABASE_URL to be configured. Same
+# reasoning as DEFAULT_MIN_CHARS_PER_PAGE in parsing/pdf.py.
+DEFAULT_TARGET_CHUNK_TOKENS = 800
 
 _PARAGRAPH = re.compile(r"\n\s*\n")
 
@@ -78,8 +82,10 @@ def _split_long_section(text: str, base_offset: int, target: int) -> list[tuple[
     return pieces
 
 
-def segment(doc: ParsedDocument) -> list[ChunkDraft]:
-    target = get_settings().target_chunk_tokens
+def segment(
+    doc: ParsedDocument, target_chunk_tokens: int = DEFAULT_TARGET_CHUNK_TOKENS
+) -> list[ChunkDraft]:
+    target = target_chunk_tokens
     drafts: list[ChunkDraft] = []
 
     for section in doc.sections:
