@@ -1,14 +1,17 @@
 // entry point for all modules and my project 
 import { bookShelf } from "./data/bookShelf";
+import { getBooksDifficulty, isRead, getBooksSubject, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
+import { notePad } from "./data/notePad";
+import { getNotesbyUser, getNoteTextbyUser } from "./query/notePadQuery";
+import { getUsersReadingBooks } from "./query/userQuery";
+import { userLogData } from "./data/userLogs";
 import { userBase } from "./data/userBase";
-import { getBeginnerBooks, isRead, getPythonBooks, getLLMBooks, totalBookCount, totalBooksbyExpert, calculateReadingProgress } from "./query/bookQuery";
-import { showBeginnerBooks, showBeginnerUsers } from "./query/userQuery";
-import { Difficulty } from "./types/types";
 
 // map function filters it out
-console.log(getBeginnerBooks(bookShelf).map((book) => book.bookTitle));
+console.log(getBooksDifficulty(bookShelf, 'expert').length)
+console.log(getBooksSubject(bookShelf, 'Python').length)
 
-console.log(getPythonBooks(bookShelf).map((book) => book.bookTitle));
+console.log(getNoteTextbyUser(notePad, "719e3e96-d9a6-4c1d-8618-2d62fb03348b"))
 
 // if/else function
 const result = getLLMBooks(bookShelf) 
@@ -34,7 +37,7 @@ const progressRatio = calculateReadingProgress(bookShelf[1]!)
             console.log("Get reading!")
         };
 
-// userbase test command
-console.log(showBeginnerUsers(userBase))
+// get notes by user
+console.log(getNotesbyUser(notePad, "719e3e96-d9a6-4c1d-8618-2d62fb03348b"))  // Grand
 
-const beginnerBooks = showBeginnerBooks(userBase[0])
+console.log(getUsersReadingBooks([userBase[0]!], userLogData, bookShelf[0]!))

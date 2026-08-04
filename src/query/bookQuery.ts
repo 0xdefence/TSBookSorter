@@ -1,11 +1,14 @@
-import { Book } from "../types/types"
+import { Book, Difficulty, Subject} from "../types/types"
+import { userLogs } from "../types/types";
 
-export function getBeginnerBooks(books: Book[]): Book[] {
-	return books.filter((book) => book.difficulty === 'beginner')
+// for singular types
+export function getBooksDifficulty(books: Book[], difficultyLevel: Difficulty): Book[] {
+	return books.filter((book) => book.difficulty === difficultyLevel)
 }
 
-export function getPythonBooks(books: Book[]): Book[] {
-	return books.filter((book) => book.subject.includes('Python'))
+// for array types
+export function getBooksSubject(books: Book[], bookSubject: Subject): Book[] {
+	return books.filter((book) => book.subject.includes(bookSubject))
 }
 
 // double return broken up by || 
@@ -37,3 +40,9 @@ export function calculateReadingProgress(book: Book): number {
 	let progressRatio = book.pagesRead / book.pageCount;
 		return progressRatio * 100;
 }
+
+// getMostReadBook
+// TODO: tally pagesRead per bookID across userLogs, return the title with the highest total.
+// export function getMostReadBook(books: Book[], logs: userLogs[]): string {
+// 	const tally = ...
+// }
