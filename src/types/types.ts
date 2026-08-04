@@ -1,16 +1,26 @@
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert'; 
 export type userID = string;
 export type bookID = string; 
+export type pagesRead = number;
+export type pageCount = number;
+export type Subject = string;
 
 export interface Book {
+	bookID: bookID;
 	bookTitle: string;
 	authorName: string[];
-	bookID: bookID;
-	subject: string[];
+	subject: Subject[];
 	pageCount: number;
 	summary: string;
 	difficulty: Difficulty;
-	pagesRead: number;
+	pagesRead: pagesRead;
+}
+
+export interface ReadingSummary {
+	currentBookTitle: string;
+	currentBookPagesRead: number;
+	currentBookPageCount: number;
+	percentComplete: number;
 }
 
 // string for UUIDs 
@@ -19,8 +29,22 @@ export interface Book {
 // isLoggedIn: fact RE session, not about user! 
 export interface User {
 	name: string;
-	userId: userID;
+	userID: userID;
 	email: string;
 	username: string;
 	skillLevel: Difficulty;
+}
+
+// notePad for users 
+export interface Note {
+	userID: userID;
+	bookID: bookID;
+	noteText: string;
+	datestamp: string; 
+}
+
+export interface userLogs {
+    userID: userID;
+    bookID: bookID; // current book on
+    pagesRead: pagesRead; // pagesRead
 }
