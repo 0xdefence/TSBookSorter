@@ -95,5 +95,21 @@ def ingest(
         )
 
 
+@app.command()
+def seed(
+    bookshelf: Path = typer.Option(
+        Path(__file__).resolve().parents[3] / "src" / "data" / "bookShelf.ts",
+        help="Path to the TypeScript bookShelf catalogue.",
+    ),
+) -> None:
+    """Seed the works catalogue from the TypeScript fixture."""
+    from kb.seed import load_bookshelf, seed_works
+
+    with connect() as conn:
+        inserted = seed_works(conn, load_bookshelf(bookshelf))
+        conn.commit()
+    typer.echo(f"seeded {inserted} works")
+
+
 if __name__ == "__main__":
     app()
