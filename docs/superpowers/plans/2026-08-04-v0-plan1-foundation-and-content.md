@@ -1494,7 +1494,12 @@ def write_outlined_pdf(path: Path) -> Path:
         key = f"ch{index}"
         pdf.bookmarkPage(key)
         pdf.addOutlineEntry(title, key, level=0)
+        # Enough body text to clear DEFAULT_MIN_CHARS_PER_PAGE. A single short
+        # line per page yields ~37 chars, which the scanned-PDF heuristic
+        # correctly rejects — the fixture must look like a real book, not a scan.
         pdf.drawString(72, 720, f"{title}. Body text for chapter {index}.")
+        pdf.drawString(72, 700, "Cache lines are sixty-four bytes on most hardware.")
+        pdf.drawString(72, 680, "Struct padding wastes space when fields are ordered badly.")
         pdf.showPage()
     pdf.save()
     return path
