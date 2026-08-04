@@ -4,9 +4,13 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from kb.config import get_settings
 from kb.hashing import hash_bytes
 from kb.parsing.base import ParsedDocument, ParsedSection, ParseError
+
+# A PDF averaging fewer than this many extractable characters per page is treated
+# as scanned. Deliberately a plain default rather than a Settings lookup: parsing
+# touches no database, so it must not require KB_DATABASE_URL to be configured.
+DEFAULT_MIN_CHARS_PER_PAGE = 50
 
 
 def _outline_titles(reader: PdfReader) -> list[tuple[str, int]]:
@@ -35,7 +39,9 @@ def _outline_titles(reader: PdfReader) -> list[tuple[str, int]]:
     return entries
 
 
-def parse_pdf(path: Path) -> ParsedDocument:
+def parse_pdf(
+    path: Path, min_chars_per_page: int = DEFAULT_MIN_CHARS_PER_PAGE
+) -> ParsedDocument:
     raw = path.read_bytes()
     try:
         reader = PdfReader(str(path))
@@ -47,7 +53,7 @@ def parse_pdf(path: Path) -> ParsedDocument:
         raise ParseError(f"{path}: PDF has no pages")
 
     total_chars = sum(len(t.strip()) for t in page_texts)
-    threshold = get_settings().min_chars_per_page * len(page_texts)
+    threshold = min_chars_per_page * len(page_texts)
     if total_chars < threshold:
         raise ParseError(
             f"{path}: only {total_chars} characters of extractable text across "
