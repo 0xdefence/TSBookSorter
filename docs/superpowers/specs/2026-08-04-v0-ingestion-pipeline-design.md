@@ -22,7 +22,7 @@ Everything downstream — the campaign, flashcards, mastery, personalised routin
 | Campaign shape | Each work is a dungeon; stages are chapters; a boss gates each stage |
 | Boss | Flashcards summarise the stage; the learner writes a note, graded on understanding in their own words |
 | Stack | Python pipeline (offline) · Supabase Postgres + pgvector · Next.js + TypeScript for v1 |
-| Models | **OpenRouter** — GLM 5.2 for bulk extraction and cards, Kimi K3 for judgment calls; embeddings run locally |
+| Models | **GLM 5.2 via OpenRouter** for all generation, driven by **PydanticAI**; embeddings run **locally** (BGE-M3, 1024d) |
 | Integration | **Postgres is the interface between Python and TypeScript — not HTTP** |
 
 ---
@@ -73,7 +73,7 @@ Python never becomes a service the app calls. It is an **offline pipeline** run 
                               │ reads / writes game state
   ┌───────────────────────────┴──────────────────────────────┐
   │  Next.js + TypeScript (v1) — map, stages, XP, notes       │
-  │  note grading: OpenRouter call (Kimi K3), inline          │
+  │  note grading: OpenRouter call, inline (model TBD in v1)   │
   └──────────────────────────────────────────────────────────┘
 ```
 
@@ -326,9 +326,10 @@ Separate typed tables rather than one polymorphic table, so foreign keys keep re
 create extension if not exists vector;
 
 -- Dimension is fixed per column and set by the embedding model.
--- OpenRouter lists NO embedding models — see §6. Recommendation is a local model
--- (BGE-M3 or similar, 1024 dims). Set the dimension at migration time from the
--- chosen model. Changing model or dimension means a new column or table, not an ALTER.
+-- OpenRouter has NO embeddings endpoint at all — see §6. Embeddings run locally via
+-- sentence-transformers (BGE-M3 or equivalent, 1024 dims). Confirm the exact model's
+-- output dimension before running this migration: changing it later means a new
+-- column or table, not an ALTER.
 
 create table raw_concept_embeddings (
   raw_concept_id uuid primary key references raw_concepts(id) on delete cascade,
@@ -474,58 +475,69 @@ Two route modes fall out for free, and make a good campaign mechanic:
 
 ## 6. Model selection and cost
 
-**Provider: OpenRouter.** All generation calls route through OpenRouter's OpenAI-compatible endpoint (`https://openrouter.ai/api/v1`), so the pipeline uses the `openai` Python client with an overridden `base_url` — one client, one auth mechanism, model chosen per call by slug.
+**v0 runs on exactly two models: GLM 5.2 for every generation call, and a local embedding model.** One API key, one local dependency.
+
+### Generation — GLM 5.2 via OpenRouter
+
+All generation routes through OpenRouter's OpenAI-compatible endpoint (`https://openrouter.ai/api/v1`), driven by **PydanticAI**. Model is selected per call by slug, so swapping is a config change.
 
 Verified against OpenRouter's live model list on 2026-08-04:
 
-| Model | Slug | Context | $/M in | $/M out | Schema-enforced output |
+| Model | Slug | Context | $/M in | $/M out | Native schema |
 |---|---|---|---|---|---|
-| **GLM 5.2** | `z-ai/glm-5.2-20260616` | 1,048,576 | $0.76 | $2.42 | ✅ `structured_outputs` |
-| **Kimi K3** | `moonshotai/kimi-k3-20260715` | 1,048,576 | $3.00 | $15.00 | ⚠️ `response_format` only |
-| Kimi K2.7 Code | `moonshotai/kimi-k2.7-code-20260612` | 262,144 | $0.73 | $3.50 | ✅ `structured_outputs` |
+| **GLM 5.2** ← chosen | `z-ai/glm-5.2-20260616` | 1,048,576 | $0.76 | $2.42 | ✅ |
+| Kimi K2.7 Code | `moonshotai/kimi-k2.7-code-20260612` | 262,144 | $0.73 | $3.50 | ✅ |
+| Claude Sonnet 5 | `anthropic/claude-sonnet-5` | 1,000,000 | $2.00* | $10.00* | ✅ |
+| Kimi K3 | `moonshotai/kimi-k3-20260715` | 1,048,576 | $3.00 | $15.00 | ❌ |
+| Claude Opus 5 | `anthropic/claude-opus-5` | 1,000,000 | $5.00 | $25.00 | ✅ |
 
-Two findings from that list drive the allocation below.
+\* Introductory rate, ends 2026-08-31; standard is $3/$15.
 
-### Finding 1 — Kimi K3 does not support schema-enforced structured outputs
+GLM 5.2 carries **all** v0 stages — bulk extraction (4), card generation (8), and merge adjudication (5). Adjudication is low volume and could justify a stronger model, but starting single-model keeps v0 simple; escalating just that stage is a one-line change if the review queue shows GLM merging badly.
 
-K3 advertises `response_format` but **not** `structured_outputs`. That is the difference between "please return JSON" and "the API guarantees this JSON validates against my schema." Stages 4 and 8 make hundreds of per-chunk calls whose output is written straight into `raw_concepts` and `flashcards`; without schema enforcement, every malformed response becomes a retry, and a subtly-wrong-but-parseable response becomes corrupt data.
+**Kimi K3 is not used.** At $3/$15 it costs the same as Sonnet 5 at standard rates while lacking native schema enforcement, so it is dominated on both axes for this workload.
 
-**So K3 must not carry the bulk extraction stages.** Anywhere K3 is used, the pipeline validates client-side against the same JSON Schema (Pydantic) and treats a validation failure exactly like a malformed response — retry, then mark the chunk failed.
+### Structured outputs — native, with a client-side backstop
 
-### Finding 2 — OpenRouter lists no embedding models at all
+PydanticAI supports several output modes, and the pipeline layers two of them:
 
-Embeddings are not available through OpenRouter. This is a hard dependency, not an implementation detail, and stages 2, 5 and 7 all need them.
+1. **Native `structured_outputs`** on GLM 5.2 — constrained decoding server-side, near-zero schema failure.
+2. **Pydantic validation + retry** on every response regardless. On a validation failure the error text is fed back into a retry; after N attempts the chunk is marked failed per §8.
 
-**Recommendation: run embeddings locally.** This pipeline is offline, batch, single-player — the exact profile where a local model wins. A local sentence-embedding model (BGE-M3 or similar at 1024 dimensions) means no API cost, no rate limits, no third provider to authenticate against, and full re-embedding of the library is a compute cost rather than a bill. It also pins `vector(N)` cleanly at migration time.
+Layer 2 exists so that **model choice is never gated on schema support**. Swapping to a model without `structured_outputs` (Kimi K3, or anything future) degrades the retry rate, not correctness. PydanticAI's tool-output mode is the fallback if prompted JSON proves unreliable on a given model — models are heavily trained on tool-call formatting, so it typically beats raw JSON mode.
 
-If a hosted provider is preferred instead, it is a separate account and SDK from OpenRouter. Either way:
+> **Schema enforcement buys parseability, not correctness.** A response that validates perfectly can still hallucinate a concept or invent a prerequisite. Nothing in this layer detects that — the eval set (§9) and the merge review queue (§4.7) are what catch it. Do not treat "we have structured outputs" as a quality guarantee.
+
+A secondary risk: over-rigid schemas can degrade judgment tasks. If extraction quality disappoints, loosen the schema before blaming the model.
+
+### Embeddings — local, in-process
+
+**OpenRouter has no embeddings endpoint at all** — the API is chat-completions only (`/api/v1/chat/completions`, `/api/v1/generation`). This is structural, not a model gap: no slug can serve embeddings, GLM 5.2 included. GLM 5.2 is a generative model; producing a dense vector requires hidden-state access or a contrastive training objective, and a chat API returns text tokens.
+
+So embeddings run **locally in Python** via `sentence-transformers`, using BGE-M3 or an equivalent **1024-dimension** model. Stages 2, 5 and 7 all depend on this.
+
+Cost is not the reason. The whole library is ~11M tokens, which at typical hosted rates is roughly **$0.22** — even twenty re-embeds would be under $5. The reasons are:
+
+- **One provider total.** No second account, key or SDK alongside OpenRouter.
+- **Free, unlimited re-embedding.** The resolution threshold is the riskiest parameter in the pipeline and will be retuned repeatedly; changing the embedding model invalidates concept resolution entirely. Local makes that compute, not a repeat bill.
+- **Ecosystem fit.** This is Python's home turf, and the pipeline is already Python.
+
+Constraints that hold whatever the model:
 
 - The output dimension fixes the `vector(N)` column width and must be confirmed before the first migration runs.
-- Every embedding row records its `model`, so changing provider is a new column plus a re-embed — never a silent mix of two vector spaces in one column.
-- Changing embedding model invalidates concept resolution. Treat it as a new `resolution_version`.
-
-### Allocation
-
-| Work | Model | Why |
-|---|---|---|
-| **Stage 4 — extract**, **Stage 8 — cards** | **GLM 5.2** | Cost-dominant (hundreds of calls per book) and schema-critical. GLM has `structured_outputs` and is ~5× cheaper than K3 on input, ~6× on output. 1M context leaves ample headroom. |
-| **Stage 5 — adjudicate ambiguous merges** | **Kimi K3** | Low volume, high judgment. Deciding whether two "vectorisation" clusters are one concept or two is exactly the call worth paying for; it runs on the review queue, not on every chunk. |
-| **Note grading (v1)** | **Kimi K3** | Low volume, runtime, quality-sensitive. Client-side schema validation compensates for the missing `structured_outputs`. |
-
-That gives each model a job it is actually suited to, rather than using both for the sake of the demo.
+- Every embedding row records its `model`, so a model change is a new column plus a re-embed — never two vector spaces silently mixed in one column.
+- Changing the embedding model means a new `resolution_version`.
 
 ### No batch discount, and caching is unverified
 
 Two economics assumptions that hold on a first-party API do **not** carry over:
 
 - **There is no batch endpoint at 50% off.** Every call is billed at list rate.
-- **Prompt caching through OpenRouter is provider-dependent and has not been verified for these models.** The cost model below therefore assumes **no caching** — the extraction system prompt is billed in full on every call. If caching turns out to work, actual spend comes in under the estimate, which is the right direction to be wrong in.
+- **Prompt caching through OpenRouter is provider-dependent and unverified for GLM 5.2.** The cost model below assumes **no caching** — the system prompt is billed in full on every call. If caching works, actual spend lands under the estimate, which is the right direction to be wrong in.
 
 ### Rough cost per book
 
 Assumptions: 400 pages ≈ 270K tokens, chunked at ~800 tokens → ~340 chunks; ~1.5K-token system prompt billed in full each call; ~400 output tokens per call.
-
-**Extraction with GLM 5.2:**
 
 | Line | Calculation | Cost |
 |---|---|---|
@@ -534,14 +546,14 @@ Assumptions: 400 pages ≈ 270K tokens, chunked at ~800 tokens → ~340 chunks; 
 | Output | 340 × 400 = 136K @ $2.42/M | $0.33 |
 | **Extraction subtotal** | | **~$0.93** |
 | Card generation | similar shape | ~$0.93 |
+| Merge adjudication | tens of calls, not hundreds | negligible |
+| Embeddings | local | $0.00 |
 | **Per book** | | **~$1.85** |
 | **39-book library** | | **~$72** |
 
-**The same work on Kimi K3** would be ~$4.40 per stage, ~$8.80 per book, **~$340 for the library** — roughly 5× the cost, without schema enforcement. That comparison is the concrete case for the allocation above.
+For comparison, the same work on Sonnet 5 is ~$228 at introductory rates and ~$342 from September — 3× to 4.7× more. That gap is the case for benchmarking extraction quality on one book before assuming the cheaper model is adequate (§12).
 
-K3's low-volume usage (merge adjudication, grading) is negligible against these totals — tens of calls, not hundreds per book.
-
-Order-of-magnitude only. Actual spend depends on chunk size, extraction verbosity and how many times prompts get retuned. `pipeline_runs.tokens_in/out` records real usage per stage so the estimate can be replaced with measurement after the first book. A token budget with a hard stop guards against runaway spend.
+Order-of-magnitude only. Actual spend depends on chunk size, extraction verbosity and how many times prompts get retuned. `pipeline_runs.tokens_in/out` records real usage per stage, so the estimate can be replaced with measurement after the first book. A token budget with a hard stop guards against runaway spend.
 
 ---
 
@@ -633,11 +645,13 @@ There is **no test suite today** — `npm test` is still the `exit 1` stub from 
 | 12 | Position measured in chunks, not pages | EPUBs have no pages; also resolves the duplicate-truth problem between `Book.pagesRead` and `userLogs.pagesRead` |
 | 13 | Accommodations stored, diagnoses never | Actionable for every consumer; works undiagnosed; avoids GDPR Article 9 scope |
 | 14 | v0 computes chunk traits | Nearly free alongside extraction; keeps the Python/TS boundary clean; avoids re-reading the library later |
-| 15 | OpenRouter as the single generation provider | One OpenAI-compatible client and one key for both models; model chosen per call by slug |
-| 16 | GLM 5.2 for bulk extraction and cards | Schema-enforced `structured_outputs` plus ~5× cheaper than K3 on the cost-dominant stages |
-| 17 | Kimi K3 for merge adjudication and grading | Low-volume, high-judgment work; lacks `structured_outputs`, so validate client-side |
-| 18 | Embeddings run locally | OpenRouter lists none; offline batch profile makes a local model free, unmetered and re-runnable |
-| 19 | Cost model assumes no prompt caching | Caching through OpenRouter is provider-dependent and unverified; better to over-estimate spend |
+| 15 | Python + PydanticAI for the pipeline | Best ecosystem for the graph and clustering work in stages 5–7, and for local embeddings; typed outputs with validation built in |
+| 16 | OpenRouter as the single generation provider | One OpenAI-compatible endpoint, one key, model swappable by slug |
+| 17 | GLM 5.2 for *all* v0 generation | Native schema support, 1M context, and 3–4.7× cheaper than Sonnet 5 on the cost-dominant stages. Single-model v0 keeps it simple; escalating adjudication alone is a config change |
+| 18 | Kimi K3 dropped | Same price as Sonnet 5 at standard rates, without native schema enforcement — dominated on both axes |
+| 19 | Client-side validation + retry regardless of native support | Decouples model choice from schema capability; swapping models degrades retry rate, not correctness |
+| 20 | Embeddings run locally (BGE-M3, 1024d) | Not for cost (~$0.22/library hosted) but for one-provider simplicity and free unlimited re-embedding while tuning the resolution threshold |
+| 21 | Cost model assumes no prompt caching | Caching through OpenRouter is provider-dependent and unverified; better to over-estimate spend |
 
 ---
 
@@ -651,8 +665,10 @@ There is **no test suite today** — `npm test` is still the `exit 1` stub from 
 
 ## 12. Open items to confirm before implementation
 
-1. **Embedding model and dimension** — fixes the `vector(N)` column width; must be settled before the first migration runs. Recommendation is a local 1024-dim model; confirm the exact model.
-2. **Merge review threshold** — the cluster size above which a merge queues for approval rather than applying automatically. Start conservative, tune against the eval set.
-3. **Target chunk size** — affects extraction cost, concept granularity and card quality. Start at ~800 tokens with overlap at paragraph boundaries; tune on the golden fixtures.
-4. **Whether OpenRouter passes prompt caching through for GLM 5.2** — worth one measured test on the first book. If it works, extraction cost drops materially below the §6 estimate; the cost model deliberately does not assume it.
-5. **Whether model slugs should be pinned or floating** — the verified slugs are date-suffixed (`z-ai/glm-5.2-20260616`). Pinning gives reproducible extraction across the library; floating picks up improvements but means two books ingested months apart were read by different models. Recommendation: pin, and record the slug in `pipeline_runs.model` (already in the schema).
+1. **Exact local embedding model** — BGE-M3 is the working assumption at 1024 dimensions. Confirm the specific model and its output dimension before running the first migration, since that fixes the `vector(N)` column width.
+2. **Extraction quality of GLM 5.2 against a stronger model** — ingest one book with GLM 5.2 and score the extracted concepts and inferred edges against the ~50-pair eval set. Extraction quality determines graph quality, and a weak graph is expensive to discover after 39 books. One book on Sonnet 5 costs ~$6 to compare. Do this before scaling the library.
+3. **Merge review threshold** — the cluster size above which a merge queues for approval rather than applying automatically. Start conservative, tune against the eval set.
+4. **Target chunk size** — affects extraction cost, concept granularity and card quality. Start at ~800 tokens with overlap at paragraph boundaries; tune on the golden fixtures.
+5. **Whether OpenRouter passes prompt caching through for GLM 5.2** — worth one measured test on the first book. If it works, extraction cost drops materially below the §6 estimate; the cost model deliberately does not assume it.
+6. **Whether model slugs should be pinned or floating** — the verified slugs are date-suffixed (`z-ai/glm-5.2-20260616`). Pinning gives reproducible extraction across the library; floating picks up improvements but means two books ingested months apart were read by different models. Recommendation: pin, and record the slug in `pipeline_runs.model` (already in the schema).
+7. **Note-grading model (v1)** — deferred with the rest of v1. Sonnet 5 and GLM 5.2 are both viable; decide when the grading rubric exists.
