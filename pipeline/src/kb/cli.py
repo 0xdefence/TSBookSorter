@@ -7,7 +7,7 @@ import psycopg
 import typer
 from pydantic import BaseModel
 
-from kb.db import apply_migrations, connect
+from kb.db import connect
 from kb.ledger import finish_run, is_complete, start_run
 from kb.parsing.dispatch import parse
 from kb.persist import replace_sections, upsert_chunks, upsert_document
@@ -67,16 +67,15 @@ def ingest_source(
     return IngestResult(document_id=document_id, chunks_written=written, skipped=False)
 
 
-@app.command()
-def migrate() -> None:
-    """Apply any pending database migrations."""
-    with connect() as conn:
-        applied = apply_migrations(conn)
-    if applied:
-        for name in applied:
-            typer.echo(f"applied {name}")
-    else:
-        typer.echo("no pending migrations")
+@app.callback()
+def main() -> None:
+    """Keep Typer in multi-command mode.
+
+    With a single registered command Typer collapses the app, so `kb <path>`
+    replaces `kb ingest <path>` — silently changing the documented interface.
+    This no-op callback pins the subcommand form, which matters because more
+    commands are coming (schema is applied by `supabase db reset`, not `kb`).
+    """
 
 
 @app.command()
