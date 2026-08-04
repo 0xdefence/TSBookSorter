@@ -95,3 +95,31 @@ def test_rerunning_chunks_does_not_duplicate(db_conn, doc):
     with db_conn.cursor() as cur:
         cur.execute("select count(*) from chunks where document_id = %s", (document_id,))
         assert cur.fetchone()[0] == len(drafts)
+
+
+def test_resectioning_alone_orphans_existing_chunks(db_conn, doc):
+    """replace_sections mints new section UUIDs on every call, even for identical
+    input. If it runs without upsert_chunks following in the same transaction,
+    every existing chunk's section_id is set NULL by the FK's ON DELETE SET NULL
+    action — permanently, until a later full chunk rerun repairs it. Task 11 must
+    therefore always run replace_sections and upsert_chunks together in one
+    transaction whenever chunks already exist for the document.
+    """
+    document_id, _ = upsert_document(db_conn, doc)
+    section_ids = replace_sections(db_conn, document_id, doc)
+    drafts = segment(doc)
+    traits = {d.ordinal: compute_traits(d.text) for d in drafts}
+    upsert_chunks(db_conn, document_id, drafts, section_ids, traits)
+
+    # Resection alone, with no matching upsert_chunks call.
+    replace_sections(db_conn, document_id, doc)
+
+    with db_conn.cursor() as cur:
+        cur.execute(
+            "select section_id from chunks where document_id = %s order by ordinal",
+            (document_id,),
+        )
+        rows = cur.fetchall()
+
+    assert len(rows) == len(drafts)
+    assert all(row[0] is None for row in rows)
