@@ -1,3 +1,5 @@
+import pytest
+
 from kb.traits import compute_traits
 
 PROSE = (
@@ -30,6 +32,45 @@ def test_code_density_is_higher_for_code_blocks():
 
 def test_math_density_is_higher_for_formulae():
     assert compute_traits(MATH).math_density > compute_traits(PROSE).math_density
+
+
+@pytest.mark.parametrize(
+    "prose",
+    [
+        "The meeting on 2024-01-15 covered well-known topics.",
+        "1. Introduction\n2. Methods\n3. Results\n4. Discussion",
+        "A well-designed, state-of-the-art system built in 2019.",
+    ],
+)
+def test_ordinary_prose_is_not_mathematical(prose):
+    """Dates, numbered lists and hyphenation must not read as maths.
+
+    The original regex scored the first of these at 0.857 — above a real formula —
+    which would have mis-routed learners in Plan 2.
+    """
+    assert compute_traits(prose).math_density < compute_traits(MATH).math_density
+    assert compute_traits(prose).math_density < 0.1
+
+
+def test_code_density_distinguishes_light_from_heavy():
+    """A graduated measure, not a has-code-or-not boolean.
+
+    Summing the fenced ratio with token counts double-counted tokens inside the
+    fence and saturated at 1.0 for any input containing code at all.
+    """
+    light = compute_traits("Call the `add()` helper when you need a sum.")
+    heavy = compute_traits(CODE)
+
+    assert 0.0 < light.code_density < heavy.code_density
+    assert heavy.code_density <= 1.0
+
+
+def test_reading_level_is_computed_without_textstat():
+    """Sanity-check the hand-rolled formula against a known-simple sentence."""
+    from kb.traits import flesch_kincaid_grade
+
+    assert flesch_kincaid_grade("The cat sat on the mat.") < 5.0
+    assert flesch_kincaid_grade("") == 0.0
 
 
 def test_densities_are_bounded():
