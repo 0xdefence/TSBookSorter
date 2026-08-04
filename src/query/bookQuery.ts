@@ -1,4 +1,5 @@
 import { Book, Difficulty, Subject} from "../types/types"
+import { userLogs } from "../types/types";
 
 // for singular types
 export function getBooksDifficulty(books: Book[], difficultyLevel: Difficulty): Book[] {
@@ -39,3 +40,9 @@ export function calculateReadingProgress(book: Book): number {
 	let progressRatio = book.pagesRead / book.pageCount;
 		return progressRatio * 100;
 }
+
+// getMostReadBook
+// TODO: tally pagesRead per bookID across userLogs, return the title with the highest total.
+// export function getMostReadBook(books: Book[], logs: userLogs[]): string {
+// 	const tally = ...
+// }

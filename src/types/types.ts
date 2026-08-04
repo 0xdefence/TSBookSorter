@@ -29,7 +29,7 @@ export interface ReadingSummary {
 // isLoggedIn: fact RE session, not about user! 
 export interface User {
 	name: string;
-	userId: userID;
+	userID: userID;
 	email: string;
 	username: string;
 	skillLevel: Difficulty;

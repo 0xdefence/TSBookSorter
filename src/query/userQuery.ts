@@ -39,3 +39,4 @@ export function getReadingSummary(users: User, logs: userLogs[], books: Book[]):
 	    percentComplete: (currentLogs.pagesRead / currentBook?.pageCount) * 100,
     }
 }
+
