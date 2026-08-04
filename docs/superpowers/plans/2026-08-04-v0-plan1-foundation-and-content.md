@@ -488,6 +488,7 @@ create table if not exists pipeline_runs (
 `pipeline/tests/test_migrations.py`:
 
 ```python
+import psycopg
 import pytest
 
 pytestmark = pytest.mark.db
@@ -519,7 +520,10 @@ def test_chunk_uniqueness_on_document_and_hash(db_conn):
         )
         cur.execute(insert, (doc_id, 0))
 
-        with pytest.raises(Exception):
+        # Assert the specific integrity error. A bare `Exception` would also pass
+        # on UndefinedColumn, so a misspelled column would leave this test green
+        # while verifying nothing.
+        with pytest.raises(psycopg.errors.UniqueViolation):
             cur.execute(insert, (doc_id, 1))  # same content_hash, same document
 
 
@@ -537,7 +541,7 @@ def test_ledger_is_unique_per_document_stage_and_input(db_conn):
         )
         cur.execute(insert, (doc_id,))
 
-        with pytest.raises(Exception):
+        with pytest.raises(psycopg.errors.UniqueViolation):
             cur.execute(insert, (doc_id,))
 ```
 
