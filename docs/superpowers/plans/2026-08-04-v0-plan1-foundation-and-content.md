@@ -1809,10 +1809,14 @@ Sections shorter than the target become one `canonical_section` chunk. Longer se
 ```python
 import pytest
 
-from kb.config import get_settings
 from kb.hashing import normalise_text
 from kb.parsing.base import ParsedDocument, ParsedSection
-from kb.segment import ChunkDraft, estimate_tokens, segment
+from kb.segment import (
+    DEFAULT_TARGET_CHUNK_TOKENS,
+    ChunkDraft,
+    estimate_tokens,
+    segment,
+)
 
 
 def make_doc(sections_text: list[str], titles: list[str]) -> ParsedDocument:
@@ -1868,12 +1872,27 @@ def test_long_section_is_split_into_fixed_windows():
 
 
 def test_chunks_respect_the_target_size():
+    """Assert against the target itself, not a multiple of it.
+
+    Each paragraph here is ~520 tokens against an 800 target, so every chunk
+    should come in under the target. A `<= target * 2` bound would still pass
+    if the buffer flushed a paragraph late (~1040 tokens), which is exactly the
+    bug class this test is named for. A chunk may only exceed the target when a
+    single paragraph does, since paragraphs are never split internally.
+    """
     paragraph = ("word " * 400).strip() + "\n\n"
     doc = make_doc([paragraph * 4], ["Long"])
-    target = get_settings().target_chunk_tokens
 
     for chunk in segment(doc):
-        assert chunk.token_count <= target * 2
+        assert chunk.token_count <= DEFAULT_TARGET_CHUNK_TOKENS
+
+
+def test_segmenting_needs_no_database_configuration(monkeypatch):
+    """segment() touches no database, so it must not require KB_DATABASE_URL."""
+    monkeypatch.delenv("KB_DATABASE_URL", raising=False)
+    doc = make_doc(["A short section about caches.\n\n"], ["Cache"])
+
+    assert len(segment(doc)) == 1
 
 
 def test_ordinals_are_contiguous_from_zero():
@@ -1946,11 +1965,15 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from kb.config import get_settings
 from kb.hashing import hash_text, normalise_text
 from kb.parsing.base import ParsedDocument
 
 ChunkStrategy = Literal["canonical_section", "semantic_split", "fixed_window"]
+
+# Deliberately a plain default rather than a Settings lookup: segmentation touches
+# no database, so it must not require KB_DATABASE_URL to be configured. Same
+# reasoning as DEFAULT_MIN_CHARS_PER_PAGE in parsing/pdf.py.
+DEFAULT_TARGET_CHUNK_TOKENS = 800
 
 _PARAGRAPH = re.compile(r"\n\s*\n")
 
@@ -2013,8 +2036,10 @@ def _split_long_section(text: str, base_offset: int, target: int) -> list[tuple[
     return pieces
 
 
-def segment(doc: ParsedDocument) -> list[ChunkDraft]:
-    target = get_settings().target_chunk_tokens
+def segment(
+    doc: ParsedDocument, target_chunk_tokens: int = DEFAULT_TARGET_CHUNK_TOKENS
+) -> list[ChunkDraft]:
+    target = target_chunk_tokens
     drafts: list[ChunkDraft] = []
 
     for section in doc.sections:
