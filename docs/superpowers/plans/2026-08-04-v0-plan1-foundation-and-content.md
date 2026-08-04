@@ -919,6 +919,51 @@ def test_sections_are_canonical_and_cover_the_document():
         assert earlier.char_end == later.char_start
 
 
+def test_siblings_share_a_parent_rather_than_nesting():
+    """Without this, flipping the stack's `>=` to `>` leaves every other test green."""
+    doc = parse_markdown(FIXTURE)
+    by_title = {s.title: s for s in doc.sections}
+
+    # Memory Layout is a sibling of CPU Cache, not nested beneath it.
+    assert (
+        by_title["Memory Layout"].parent_ordinal
+        == by_title["Performance Fundamentals"].ordinal
+    )
+    # Concurrency is a new top-level heading: the stack must fully unwind.
+    assert by_title["Concurrency"].parent_ordinal is None
+
+
+def test_content_before_the_first_heading_becomes_a_synthetic_section(tmp_path):
+    """Otherwise that text is in doc.text but in no section, and segment() drops it."""
+    path = tmp_path / "preamble.md"
+    path.write_text("Intro paragraph with no heading.\n\n# First Heading\n\nBody.\n")
+
+    doc = parse_markdown(path)
+
+    assert doc.sections[0].origin == "synthetic"
+    assert doc.sections[0].char_start == 0
+    assert doc.sections[1].title == "First Heading"
+    assert doc.sections[0].char_end == doc.sections[1].char_start
+    assert doc.sections[-1].char_end == len(doc.text)
+
+
+def test_hash_comments_inside_code_fences_are_not_headings(tmp_path):
+    path = tmp_path / "code.md"
+    path.write_text(
+        "# Real Heading\n\n"
+        "```python\n"
+        "# not a heading\n"
+        "x = 1\n"
+        "```\n\n"
+        "More prose.\n"
+    )
+
+    doc = parse_markdown(path)
+
+    assert [s.title for s in doc.sections] == ["Real Heading"]
+    assert doc.sections[-1].char_end == len(doc.text)
+
+
 def test_document_metadata():
     doc = parse_markdown(FIXTURE)
 
@@ -991,13 +1036,29 @@ from kb.hashing import hash_bytes
 from kb.parsing.base import ParsedDocument, ParsedSection, ParseError
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
+_FENCE = re.compile(r"^(```|~~~)[^\n]*\n.*?^\1[^\n]*$", re.MULTILINE | re.DOTALL)
+
+
+def _mask_code_fences(text: str) -> str:
+    """Blank out fenced code blocks while preserving every character offset.
+
+    A `# comment` at the start of a line inside a code fence is not a heading,
+    and this corpus is programming books, so that input is likely rather than
+    exotic. Replacing fence bodies with same-length filler keeps match offsets
+    valid against the original text.
+    """
+
+    def blank(match: re.Match[str]) -> str:
+        return "".join("\n" if char == "\n" else " " for char in match.group(0))
+
+    return _FENCE.sub(blank, text)
 
 
 def parse_markdown(path: Path) -> ParsedDocument:
     raw = path.read_bytes()
     text = raw.decode("utf-8")
 
-    matches = list(_HEADING.finditer(text))
+    matches = list(_HEADING.finditer(_mask_code_fences(text)))
     if not matches:
         raise ParseError(f"{path}: no headings found; cannot derive sections")
 
@@ -1005,14 +1066,32 @@ def parse_markdown(path: Path) -> ParsedDocument:
     # Stack of (depth, ordinal) for resolving parents.
     open_parents: list[tuple[int, int]] = []
 
-    for ordinal, match in enumerate(matches):
+    # Content before the first heading belongs to no heading, but the contract
+    # requires sections to cover the whole document. Without this, that text is
+    # in `doc.text` yet in no section, so segment() silently drops it.
+    if matches[0].start() > 0:
+        sections.append(
+            ParsedSection(
+                title="Preamble",
+                depth=0,
+                ordinal=0,
+                char_start=0,
+                char_end=matches[0].start(),
+                origin="synthetic",
+                parent_ordinal=None,
+            )
+        )
+
+    for index, match in enumerate(matches):
         depth = len(match.group(1)) - 1
         start = match.start()
-        end = matches[ordinal + 1].start() if ordinal + 1 < len(matches) else len(text)
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
 
         while open_parents and open_parents[-1][0] >= depth:
             open_parents.pop()
         parent_ordinal = open_parents[-1][1] if open_parents else None
+
+        ordinal = len(sections)
         open_parents.append((depth, ordinal))
 
         sections.append(
@@ -1031,7 +1110,7 @@ def parse_markdown(path: Path) -> ParsedDocument:
         kind="markdown",
         source_uri=str(path),
         content_hash=hash_bytes(raw),
-        title=sections[0].title,
+        title=matches[0].group(2),
         text=text,
         sections=sections,
     )
