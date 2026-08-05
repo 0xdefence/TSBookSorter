@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    name: Pipeline tests
+    runs-on: ubuntu-latest
+
+    # Postgres with pgvector, matching the local Supabase stack's major version.
+    # The Supabase CLI is deliberately not used here: `supabase start` pulls ten
+    # images for auth, storage, realtime and studio, none of which these tests
+    # touch. The migrations are plain SQL, so applying them with psql exercises
+    # the same definitions in a fraction of the time.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      KB_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Apply Supabase migrations
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(supabase/migrations/*.sql)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::No migrations found in supabase/migrations/"
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            echo "applying $f"
+            psql "$KB_DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: Run tests
+        working-directory: pipeline
+        run: uv run pytest -v --tb=short
+
+      # A skipped database test looks identical to a passing one in the summary.
+      # The suite skips when no database is configured, so an environment
+      # regression here would silently stop verifying persistence, the ledger,
+      # migrations and the CLI while still reporting green.
+      - name: Fail if any test was skipped
+        working-directory: pipeline
+        run: |
+          set -euo pipefail
+          summary=$(uv run pytest -q 2>&1 | tail -1)
+          echo "$summary"
+          if echo "$summary" | grep -qi "skipped"; then
+            echo "::error::Tests were skipped — the database was almost certainly not reachable."
+            exit 1
+          fi
+
+  secrets:
+    name: No committed secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assert no .env is tracked
+        run: |
+          set -euo pipefail
+          tracked=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example' || true)
+          if [ -n "$tracked" ]; then
+            echo "::error::Tracked .env file(s): $tracked"
+            exit 1
+          fi
+          echo "no tracked .env files"
+
+      - name: Assert no Supabase keys or connection strings in tracked files
+        run: |
+          set -euo pipefail
+          # Real Supabase secret-key prefixes and postgres URLs carrying a password.
+          # .env.example is excluded: it holds placeholders by design.
+          hits=$(git grep -nIE \
+            'sb_secret_[A-Za-z0-9_-]{8,}|service_role.{0,40}eyJ[A-Za-z0-9_-]{20,}|postgresql://[^:]+:[^@[:space:]]{12,}@' \
+            -- ':!.env.example' ':!*.md' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Possible secret in tracked files:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "no secrets found in tracked files"
