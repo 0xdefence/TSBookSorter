@@ -1,16 +1,19 @@
 {
   "extends": "next/core-web-vitals",
   "rules": {
-    "no-restricted-imports": [
+    "no-restricted-properties": [
       "error",
       {
-        "paths": [
-          {
-            "name": "@/db/server",
-            "message": "src/db/server.ts holds the service-role key and is server-only. Import it from a Server Component or a Route Handler, never from a client component."
-          }
-        ]
+        "object": "process",
+        "property": "env",
+        "message": "Read SUPABASE_SERVICE_ROLE_KEY only in src/db/server.ts, which is marked server-only. Anywhere else risks inlining the key into the client bundle."
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/db/server.ts"],
+      "rules": { "no-restricted-properties": "off" }
+    }
+  ]
 }
