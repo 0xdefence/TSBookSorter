@@ -1,0 +1,128 @@
+/* The topographic trail. Contour lines are a repeating background, deliberately
+ * low-contrast: they must read as terrain, not as content competing with the
+ * waypoints. */
+.trail {
+  position: relative;
+  background-image: repeating-radial-gradient(
+    circle at 30% 40%,
+    transparent 0,
+    transparent 38px,
+    var(--ink-800) 38px,
+    var(--ink-800) 39px
+  );
+  background-size: 100% 100%;
+}
+
+.empty {
+  color: var(--paper-400);
+}
+
+.waypoint {
+  position: absolute;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-4);
+  align-items: baseline;
+  width: 24rem;
+}
+
+.waypointLink {
+  display: contents;
+}
+
+.mark {
+  grid-row: 1 / span 3;
+  align-self: center;
+  font-size: var(--text-heading);
+}
+
+.waypointTitle {
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
+  font-weight: 600;
+}
+
+.conceptCount {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.02em;
+  color: var(--paper-400);
+}
+
+.blocked {
+  grid-column: 2;
+  margin-top: var(--space-1);
+  font-size: var(--text-caption);
+  color: var(--paper-400);
+}
+
+/* --- states ---
+ * Amber is scarce by rule: only the active waypoint carries it, so "here" is
+ * never ambiguous. Available waypoints are reachable but quiet. */
+
+.stamped .mark {
+  color: var(--jade-500);
+}
+
+.active .mark {
+  color: var(--amber-500);
+  animation: pulse 2.4s var(--ease-settle) infinite;
+}
+
+.available .mark {
+  color: var(--paper-400);
+}
+
+.locked {
+  color: var(--ink-600);
+}
+
+.locked .waypointTitle {
+  color: var(--ink-600);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .active .mark {
+    animation: none;
+  }
+}
+
+/* --- the detour spur --- */
+
+.spur {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-4);
+  border-left: 1px dashed var(--ink-600);
+  width: 18rem;
+}
+
+.spurLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.02em;
+  color: var(--amber-500);
+  text-transform: lowercase;
+}
+
+.spurConcepts {
+  font-size: var(--text-body);
+}
+
+.spurWork {
+  font-size: var(--text-caption);
+  color: var(--paper-400);
+}
