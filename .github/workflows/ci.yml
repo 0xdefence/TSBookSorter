@@ -156,10 +156,17 @@ jobs:
             psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
           done
 
+      # Pinned, not @latest: this job's entire value is that a failure means real
+      # schema drift. An unpinned generator can fail on a future release's
+      # formatting change instead (key ordering, comments, banner placement),
+      # which teaches people to ignore red here. 2.111.0 is the version
+      # docs/known-issues-v0-plan1.md records as the working local CLI, so CI and
+      # local dev agree. Bumping this pin is a deliberate act — do it alongside
+      # regenerating and committing src/db/types.generated.ts, not on its own.
       - name: Regenerate types from the migrated schema
         run: |
           set -euo pipefail
-          npx --yes supabase@latest gen types typescript \
+          npx --yes supabase@2.111.0 gen types typescript \
             --db-url "$DB_URL" > /tmp/types.regenerated.ts
 
       - name: Fail if the committed types have drifted
