@@ -8,7 +8,7 @@ reviewed; Task 11 (CLI) is implemented but has open findings.
 | | |
 |---|---|
 | Local | Supabase CLI 2.111.0, `supabase start` — Postgres 17.6 + pgvector on `127.0.0.1:54322` |
-| Hosted | Project `tsbooksorter`, ref **`REDACTED_PROJECT_REF`**, org AETHEROPS, **eu-west-2 (London)**, free tier |
+| Hosted | Project `tsbooksorter`, **eu-west-2 (London)**, free tier. Project ref, connection strings and keys live in `.env` (git-ignored) — see `.env.example` for the shape. |
 | Schema | Owned by `supabase/migrations/`. `supabase db reset` locally, `supabase db push` to hosted. All three migrations confirmed present on both. |
 | Tests | 75 passing against local Supabase |
 
