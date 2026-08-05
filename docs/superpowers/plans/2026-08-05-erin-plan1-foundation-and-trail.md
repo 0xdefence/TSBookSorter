@@ -23,6 +23,7 @@
 - **Design tokens are the only source of colour and of the spacing scale** — padding, gap and margin come from `--space-*`, colour from the palette tokens. No hex value appears outside `tokens.css`.
   **Scope note:** this does NOT govern layout geometry or decorative texture. `trailLayout.ts`'s exported constants (`SPINE_X`, `ROW_HEIGHT`, `SPUR_X_OFFSET`, …) are the single named source for trail positions and stay in TypeScript, because moving them into CSS would separate them from the pure function that tests them. The contour gradient's px values are texture, not spacing. Component widths in `rem` are layout, not spacing scale. None of these are defects.
 - **Node 22+, npm** (the repo has `package-lock.json`).
+- **Every page that reads the database declares `export const dynamic = 'force-dynamic'`.** Otherwise Next.js prerenders it at build time, calling `getDb()` where no database is configured — which is CI's exact state — or bakes development data into the bundle.
 - **Every task ends with a commit.**
 
 ---
@@ -2303,7 +2304,13 @@ export async function listCatalogue(): Promise<CatalogueEntry[]> {
 
 - [ ] **Step 2: Write the Log**
 
-Replace `src/app/page.tsx`:
+Replace `src/app/page.tsx`.
+
+**Every page that reads the database must declare `export const dynamic = 'force-dynamic'`.**
+Without it Next.js tries to prerender the route at build time, which calls `getDb()` — so
+`npm run build` either fails with no database configured (which is exactly the state CI is in) or
+silently bakes development data into the bundle. There is no ISR story here: the Log reflects
+mastery that changes as you use the app.
 
 ```tsx
 import Link from 'next/link';
@@ -2311,6 +2318,9 @@ import Link from 'next/link';
 import { listTrailsInProgress } from '@/db/queries/trails';
 
 import styles from './page.module.css';
+
+// Reads the database per request — never prerender. See the note above.
+export const dynamic = 'force-dynamic';
 
 export default async function Log() {
   const trails = await listTrailsInProgress();
@@ -2434,6 +2444,8 @@ import Link from 'next/link';
 import { listCatalogue } from '@/db/queries/trails';
 
 import styles from './library.module.css';
+
+export const dynamic = 'force-dynamic';
 
 export default async function Library() {
   const entries = await listCatalogue();
@@ -3171,6 +3183,11 @@ import { Trail } from '@/components/Trail/Trail';
 import { getTrail } from '@/db/queries/waypoints';
 
 import styles from './trail.module.css';
+
+// Reads the database per request — never prerender. Without this, `npm run
+// build` attempts to prerender the route, calls getDb(), and fails wherever no
+// database is configured. CI is exactly that environment.
+export const dynamic = 'force-dynamic';
 
 export default async function TrailPage({
   params,
