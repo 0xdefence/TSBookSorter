@@ -2,6 +2,9 @@ import os
 
 import psycopg
 import pytest
+from pydantic import ValidationError
+
+from kb.config import get_settings
 
 # The tables every database test depends on. Schema is owned by Supabase
 # (supabase/migrations/), applied with `supabase db reset` or `supabase db push`
@@ -19,10 +22,24 @@ _MISSING_SCHEMA_HINT = (
 
 @pytest.fixture(scope="session")
 def database_url() -> str:
-    url = os.environ.get("KB_DATABASE_URL")
-    if not url:
-        pytest.skip("KB_DATABASE_URL not set; skipping database tests")
-    return url
+    """Resolve the database URL the same way the application does.
+
+    Reading `os.environ` directly is not enough: `.env` is loaded by
+    pydantic-settings, not exported into the process environment. A conftest
+    that only checks `os.environ` skips every database test on a machine whose
+    `.env` is perfectly correct — and a run reporting "54 passed, 22 skipped"
+    looks like success.
+    """
+    if url := os.environ.get("KB_DATABASE_URL"):
+        return url
+
+    try:
+        return get_settings().database_url
+    except ValidationError:
+        pytest.skip(
+            "No database configured. Set KB_DATABASE_URL, or create pipeline/.env "
+            "(see .env.example). Local Supabase: `supabase start`."
+        )
 
 
 @pytest.fixture(scope="session")
