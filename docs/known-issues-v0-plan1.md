@@ -1,7 +1,25 @@
 # Known issues — v0 Plan 1 (Foundation & Content Ingestion)
 
-**Status:** parked by decision on 2026-08-05. Tasks 1–10 are complete and reviewed;
-Task 11 (CLI) is implemented but has open findings; Task 12 (seed works) is not started.
+**Status:** parked by decision on 2026-08-05. Tasks 1–10 and 12 are complete and
+reviewed; Task 11 (CLI) is implemented but has open findings.
+
+## Environment as of parking
+
+| | |
+|---|---|
+| Local | Supabase CLI 2.111.0, `supabase start` — Postgres 17.6 + pgvector on `127.0.0.1:54322` |
+| Hosted | Project `tsbooksorter`, ref **`hxkbauqsfhzpynetdcjg`**, org AETHEROPS, **eu-west-2 (London)**, free tier |
+| Schema | Owned by `supabase/migrations/`. `supabase db reset` locally, `supabase db push` to hosted. All three migrations confirmed present on both. |
+| Tests | 75 passing against local Supabase |
+
+The database password is not stored in this repository. Reset it from
+Dashboard → Settings → Database if lost.
+
+**Region note.** eu-west-2 was chosen because the spec's `learner_accommodations`
+table holds accessibility data. Keeping it in the UK avoids international transfer
+questions entirely. Those tables arrive in Plan 2 — **write Row Level Security
+policies alongside them, not after.** Nothing is exposed today because the tables
+do not yet exist.
 
 Everything below was found by the two-stage review process during implementation.
 Nothing here is speculative — each item cites the code and the evidence.
@@ -151,6 +169,10 @@ Recorded during review; none block anything.
 | 26 | `src/kb/persist.py:12-29` | `upsert_document`'s SELECT-then-INSERT is non-atomic; a concurrent duplicate raises `UniqueViolation` and leaves the transaction aborted, so a catching caller must `rollback()` before reuse |
 | 27 | `src/kb/cli.py:58-63` | The invariant comment claims no commit above it "on the success path" — true but incomplete, since the risk lives in the `except` branch |
 | 28 | plan doc | `write_outlined_pdf` filler prose no longer byte-matches the implemented fixture (cosmetic) |
+| 29 | `src/kb/seed.py:74` | **Important.** `seed_works` keys idempotency on `title` alone, but the brief's Interfaces block specifies `(title, authors)`. Harmless against the current fixture (all 39 titles are unique) but does not implement the stated contract — two works sharing a title would silently collapse to one. The brief's own code sample contradicted the Interfaces line directly above it. |
+| 30 | `src/kb/seed.py:15` | `_ENTRY` is a non-greedy `\{(.*?)\}` with no brace-depth tracking — a summary containing a literal `{` or `}` would truncate that entry, and the `bookTitle` guard would silently drop it rather than raise |
+| 31 | `tests/test_seed.py` | No test exercises `summary`, which is the one field with escaped-apostrophe risk. Parsing was independently verified correct, but nothing guards against a future regression in `_STRING_FIELD` or `_unescape` |
+| 32 | `src/kb/seed.py:74-75` | SELECT-then-INSERT is racy and `works.title` has no unique constraint to backstop it. Immaterial for a manually-run seed; would matter if automated |
 
 ---
 
