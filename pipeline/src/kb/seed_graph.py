@@ -19,6 +19,8 @@ from uuid import UUID
 import psycopg
 from pydantic import BaseModel
 
+from kb.db import work_id_by_title
+
 DEMO_RESOLUTION_VERSION = "demo-seed-v1"
 DEMO_MODEL = "demo-seed"
 DEMO_PROMPT_VERSION = "demo-seed-v1"
@@ -254,18 +256,6 @@ _PRIMARY_WAYPOINTS = [
 ]
 
 
-def _work_id(conn: psycopg.Connection, title: str) -> UUID:
-    with conn.cursor() as cur:
-        cur.execute("select id from works where title = %s", (title,))
-        row = cur.fetchone()
-    if row is None:
-        raise LookupError(
-            f"No works row titled {title!r}. Run `kb seed` first to load the "
-            "catalogue from pipeline/fixtures/bookShelf.ts."
-        )
-    return row[0]
-
-
 def _clear_demo_generation(conn: psycopg.Connection) -> None:
     """Remove only what a previous demo seed wrote.
 
@@ -424,8 +414,8 @@ def seed_demo_graph(conn: psycopg.Connection) -> SeedGraphResult:
     """Write the demo graph. Idempotent -- replaces the demo generation."""
     _clear_demo_generation(conn)
 
-    prereq_work = _work_id(conn, PREREQUISITE_WORK)
-    primary_work = _work_id(conn, PRIMARY_WORK)
+    prereq_work = work_id_by_title(conn, PREREQUISITE_WORK)
+    primary_work = work_id_by_title(conn, PRIMARY_WORK)
 
     prereq_stages, prereq_concepts, prereq_n, prereq_cards = _seed_trail(
         conn, prereq_work, "computer-systems", _PREREQUISITE_WAYPOINTS

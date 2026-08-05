@@ -14,7 +14,10 @@ import type { Database } from './types.generated';
  * Two guards, because a convention is not a guard:
  *   1. `import 'server-only'` -- a client component importing this fails the
  *      build, not at runtime in front of a user.
- *   2. An eslint no-restricted-imports rule on '@/db/server'.
+ *   2. An eslint no-restricted-properties rule (see .eslintrc.json) that
+ *      forbids reading `process.env` anywhere except this file, so the
+ *      service-role key cannot be read into a client-reachable module even
+ *      by accident.
  *
  * When auth arrives, this file switches to the anon key plus RLS policies and
  * nothing else in the app changes.

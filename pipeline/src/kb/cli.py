@@ -7,7 +7,7 @@ import psycopg
 import typer
 from pydantic import BaseModel
 
-from kb.db import connect
+from kb.db import connect, work_id_by_title
 from kb.ledger import finish_run, is_complete, start_run
 from kb.parsing.dispatch import parse
 from kb.persist import replace_sections, upsert_chunks, upsert_document
@@ -24,11 +24,21 @@ class IngestResult(BaseModel):
 
 
 def ingest_source(
-    conn: psycopg.Connection, path: Path, force: bool = False
+    conn: psycopg.Connection,
+    path: Path,
+    force: bool = False,
+    work_id: UUID | None = None,
 ) -> IngestResult:
-    """Parse, segment, compute traits and persist. Skips work already recorded."""
+    """Parse, segment, compute traits and persist. Skips work already recorded.
+
+    `work_id`, when given, links the document to a catalogued work so it
+    appears in the app -- see `documents.work_id` and the frontend's inner
+    joins on it in `src/db/queries/`. Resolving a `--work-title` to this id is
+    the caller's job (see the `ingest` command below); this function takes the
+    id explicitly rather than a title, so it never needs its own lookup.
+    """
     doc = parse(path)
-    document_id, _ = upsert_document(conn, doc)
+    document_id, _ = upsert_document(conn, doc, work_id=work_id)
     input_hash = doc.content_hash
 
     already_done = all(
@@ -82,10 +92,31 @@ def main() -> None:
 def ingest(
     path: Path = typer.Argument(..., exists=True, readable=True),
     force: bool = typer.Option(False, "--force", help="Re-run stages already complete."),
+    work_title: str | None = typer.Option(
+        None,
+        "--work-title",
+        help="Title of the catalogued work (works.title) to link this document "
+        "to. Looked up with `kb seed`'s catalogue -- run that first. Optional: "
+        "a document with no work is a legitimate loose source, but it will not "
+        "appear in the app until linked.",
+    ),
 ) -> None:
     """Ingest a source file into chunks."""
     with connect() as conn:
-        result = ingest_source(conn, path, force=force)
+        work_id: UUID | None = None
+        if work_title is not None:
+            # Raises LookupError with an actionable message if the title isn't
+            # in `works` -- deliberately uncaught here, so ingest fails loudly
+            # instead of silently writing an orphan document. Same convention
+            # as `seed-graph` below, which lets the identical lookup propagate.
+            work_id = work_id_by_title(conn, work_title)
+        else:
+            typer.echo(
+                "Warning: no --work-title given. This document will not appear "
+                "in the app until its work_id is linked to a work -- see "
+                "`kb ingest --help`."
+            )
+        result = ingest_source(conn, path, force=force, work_id=work_id)
 
     if result.skipped:
         typer.echo(f"{path.name}: already ingested ({result.document_id})")
