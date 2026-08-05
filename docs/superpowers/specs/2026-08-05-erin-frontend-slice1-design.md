@@ -128,7 +128,7 @@ code. Both the design system's "Quest" language and the v0 spec's "dungeon/boss"
 ## 4. Prerequisite — the schema does not exist yet
 
 Live migrations create five tables — `works`, `documents`, `sections`, `chunks`, `pipeline_runs`
-— and eight of the spec's twenty enums. **`concepts`, `concept_aliases`, `concept_edges`,
+— and eight of the spec's fifteen enums. **`concepts`, `concept_aliases`, `concept_edges`,
 `broken_edges`, `topics`, `concept_teachings`, `flashcards`, `flashcard_concepts`, `stages`,
 `stage_concepts`, `stage_prereqs`, `raw_concepts`, the embedding tables, `concept_merge_reviews`
 and every `learner_*` table are absent.**
@@ -427,10 +427,20 @@ in Plan 1 Task 12, so the array is now a duplicate source of truth for data Post
 
 | Path | Fate | Why |
 |---|---|---|
-| `src/data/*` | deleted | bookShelf, userBase, userLogs, notePad — the database is the catalogue now |
+| `src/data/bookShelf.ts` | **moved** to `pipeline/fixtures/bookShelf.ts` | see below |
+| `src/data/{userBase,userLogs,notePad}.ts` | deleted | the database owns this now |
 | `src/query/*` | deleted | they query in-memory arrays; each becomes a Postgres query |
 | `src/types/types.ts` | replaced | by generated Supabase types |
 | `src/index.ts` | deleted | the `console.log` scratchpad |
+
+**`bookShelf.ts` cannot simply be deleted.** `kb seed` reads it as the source of the `works`
+catalogue (`pipeline/src/kb/cli.py`, default argument), and `pipeline/tests/test_seed.py` depends
+on it. Deleting it breaks the pipeline and a passing test.
+
+It moves to `pipeline/fixtures/bookShelf.ts` rather than being deleted, because it stopped being
+application code the moment Task 12 ran — it is now *pipeline input data* that happens to be
+written in TypeScript syntax. The CLI's default path and the seed test update with it. It is
+never imported by the Next.js app.
 
 `User.skillLevel` and difficulty-as-a-gate go with them. v0 spec decision #10 already retired
 both; keeping them would give the app a second sequencing authority that disagrees with the
@@ -487,6 +497,7 @@ must render as an instant fade-and-mark with no scale, rotation or spring.
 | 13 | Seed a real catalogue work, two trails, one spur | The spur is the only way to validate the topology decision; a single-trail fixture cannot |
 | 14 | Seed written in Python beside the pipeline | Reuses `persist.py`; prevents a second divergent way of writing these rows |
 | 15 | Delete `src/data`, `src/query`, `src/types` | Duplicate source of truth for data Postgres now owns; `skillLevel` is a second sequencing authority |
+| 16 | `bookShelf.ts` moves to `pipeline/fixtures/` rather than being deleted | It is pipeline input data, not app code — `kb seed` and `test_seed.py` both read it |
 
 ---
 
