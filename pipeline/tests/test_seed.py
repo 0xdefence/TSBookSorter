@@ -4,7 +4,7 @@ import pytest
 
 from kb.seed import load_bookshelf, seed_works
 
-BOOKSHELF = Path(__file__).resolve().parents[2] / "src" / "data" / "bookShelf.ts"
+BOOKSHELF = Path(__file__).resolve().parents[1] / "fixtures" / "bookShelf.ts"
 
 
 def test_loads_every_book_from_the_typescript_catalogue():

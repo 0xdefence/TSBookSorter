@@ -98,8 +98,8 @@ def ingest(
 @app.command()
 def seed(
     bookshelf: Path = typer.Option(
-        Path(__file__).resolve().parents[3] / "src" / "data" / "bookShelf.ts",
-        help="Path to the TypeScript bookShelf catalogue.",
+        Path(__file__).resolve().parents[2] / "fixtures" / "bookShelf.ts",
+        help="Path to the bookShelf catalogue fixture.",
     ),
 ) -> None:
     """Seed the works catalogue from the TypeScript fixture."""
