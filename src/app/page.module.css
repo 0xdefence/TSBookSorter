@@ -62,8 +62,14 @@
 }
 
 /* The count is measured progress, so it takes the mono face and spans both
- * rows — it reads as data you earned, not as a label. */
-.trail .data {
+ * rows — it reads as data you earned, not as a label.
+ *
+ * `.data` here is the GLOBAL class from globals.css (applied via
+ * className="data" in page.tsx, not styles.data) -- CSS Modules would
+ * otherwise hash it to a scope this rule could never reach, and the
+ * declarations below would compile into dead, unreachable CSS. :global()
+ * targets the class as it actually appears in the rendered markup. */
+.trail :global(.data) {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
