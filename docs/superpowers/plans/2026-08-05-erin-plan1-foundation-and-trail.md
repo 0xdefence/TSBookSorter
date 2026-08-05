@@ -16,7 +16,7 @@
 - **Enums are created with the existing idempotent guard**, matching `supabase/migrations/20260805000001_extensions_and_enums.sql`: `do $$ begin create type ... exception when duplicate_object then null; end $$;`
 - **Tables are created with `create table if not exists`**, matching the existing migration style.
 - **Embedding columns are `vector(1024)`.** This is the BGE-M3 working assumption from v0 spec §12 item 1. Slice 1 never reads them, but the column width is fixed here — see the note in Task 1 Step 1.
-- **No Supabase import in any client component.** The service-role key is server-only, enforced by the `server-only` package and an ESLint rule.
+- **No Supabase import in any client component.** Enforced by the `server-only` package, which fails the build. An ESLint rule additionally confines reads of `process.env` to `src/db/server.ts`, so the key's name cannot appear anywhere it could be bundled. The rule guards the secret, NOT the module path — restricting imports of `@/db/server` would block the Server Components that legitimately need it.
 - **The mastery threshold is one shared constant**, `MASTERY_THRESHOLD = 0.7`, used by both readiness and stamping. Never inline the literal `0.7`.
 - **Single-player.** `user_id` is one constant, `DEMO_LEARNER_ID`, defined once.
 - **Vocabulary in all user-facing copy:** Trail, Waypoint, Detour, Concepts, Log entry, Stamped, Draft mark. Never: dungeon, boss, quest, XP.
@@ -1568,26 +1568,33 @@ export default defineConfig({
 });
 ```
 
-Create `.eslintrc.json`. The `no-restricted-imports` rule is the mechanical guard on the service-role key — it is what makes §6 of the spec enforced rather than merely intended.
+Create `.eslintrc.json`.
+
+**Why this guards the secret's name, not the module's path.** An earlier draft restricted imports of `@/db/server`. That was wrong: it blocks every importer, including the Server Components in Tasks 7 and 8 that legitimately need `getDb()`. ESLint cannot tell a Server Component from a client one — but `server-only` can, and it fails the **build** rather than the lint, which is the stronger guard. So the module path is left alone and the rule targets the thing that actually must not leak: the key's identifier.
 
 ```json
 {
   "extends": "next/core-web-vitals",
   "rules": {
-    "no-restricted-imports": [
+    "no-restricted-properties": [
       "error",
       {
-        "paths": [
-          {
-            "name": "@/db/server",
-            "message": "src/db/server.ts holds the service-role key and is server-only. Import it from a Server Component or a Route Handler, never from a client component."
-          }
-        ]
+        "object": "process",
+        "property": "env",
+        "message": "Read SUPABASE_SERVICE_ROLE_KEY only in src/db/server.ts, which is marked server-only. Anywhere else risks inlining the key into the client bundle."
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/db/server.ts"],
+      "rules": { "no-restricted-properties": "off" }
+    }
+  ]
 }
 ```
+
+If `next lint` on your installed version requires flat config (`eslint.config.mjs`) instead, translate the same rule and override into that format — the behaviour is what matters, not the file name.
 
 - [ ] **Step 8: Verify the app builds and runs**
 
