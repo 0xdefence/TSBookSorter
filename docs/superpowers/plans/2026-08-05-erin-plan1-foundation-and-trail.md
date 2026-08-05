@@ -2188,6 +2188,15 @@ Two screens reading real rows. The first proof that the whole chain — migratio
 
 - [ ] **Step 1: Write the queries**
 
+**Note on database grants.** This is the first code in the project to read a table through PostgREST
+with the service-role key, rather than through `postgres` (migrations, the Python pipeline) — and
+those bypass grants entirely. `service_role` bypasses *row-level* security but holds no *table-level*
+privileges, and this Supabase CLI's default does not grant them on new tables, so every query returns
+`42501`. A migration (`20260806000002_grant_service_role.sql`) grants `select` on all tables in
+`public` to `service_role`, plus an `alter default privileges` clause so the next new table does not
+silently reopen the hole. DML is deliberately withheld until the migration that introduces the first
+write path. `anon` and `authenticated` are untouched and stay at deny-all.
+
 **Note on nested selects.** `supabase-js` types an embedded to-one relationship
 (`documents!inner(...)`) as an object in recent versions, but has historically typed it as an
 array. If `npm run build` reports that `stage.documents` is an array, the generated types
@@ -2433,8 +2442,13 @@ Create `src/app/page.module.css`:
 }
 
 /* The count is measured progress, so it takes the mono face and spans both
- * rows — it reads as data you earned, not as a label. */
-.trail .data {
+ * rows — it reads as data you earned, not as a label.
+ *
+ * `:global()` is required. `.data` is declared in globals.css and applied as a
+ * plain string in the TSX; without :global, CSS Modules hashes this selector
+ * into `.page_data__xxxx`, which is never emitted onto any element — so the
+ * rule compiles, ships, and silently matches nothing. */
+.trail :global(.data) {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
