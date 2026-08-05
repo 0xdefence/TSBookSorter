@@ -1987,7 +1987,7 @@ export function resolveTrail(
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `npm test -- tests/lib/readiness.test.ts`
-Expected: PASS, all nine tests.
+Expected: PASS, all eleven tests.
 
 - [ ] **Step 5: Write the failing layout tests**
 
@@ -2014,7 +2014,7 @@ describe('layoutTrail', () => {
   it('stacks waypoints on the spine in ordinal order', () => {
     const { nodes } = layoutTrail([resolved(0), resolved(1)], {});
     expect(nodes.map((n) => n.x)).toEqual([SPINE_X, SPINE_X]);
-    expect(nodes[1].y - nodes[0].y).toBe(ROW_HEIGHT);
+    expect(nodes[0].y - nodes[1].y).toBe(ROW_HEIGHT);
   });
 
   it('places the highest ordinal at the top', () => {
@@ -2149,7 +2149,7 @@ export function layoutTrail(
 - [ ] **Step 8: Run both test files to verify they pass**
 
 Run: `npm test`
-Expected: PASS, fifteen tests.
+Expected: PASS, 17 tests.
 
 - [ ] **Step 9: Commit**
 
@@ -3252,7 +3252,7 @@ Create `src/app/trail/[workId]/trail.module.css`:
 - [ ] **Step 7: Run the tests to verify they pass**
 
 Run: `npm test`
-Expected: PASS — all 22 tests across the three files.
+Expected: PASS — all 24 tests across the three files.
 
 - [ ] **Step 8: Verify against the real database**
 
@@ -3301,7 +3301,7 @@ padlock, per the voice rule that locked states read as invitations."
 - `supabase db reset` applies five migrations and yields the full v0 schema with RLS on all 25 tables.
 - `cd pipeline && uv run pytest` passes, including the six new seed-graph tests.
 - `uv run kb seed && uv run kb seed-graph` is idempotent and reports 4 waypoints across 2 trails.
-- `npm test` passes 22 tests.
+- `npm test` passes 24 tests.
 - `npm run build && npm run lint` pass.
 - Visiting `/` shows two trails; `/library` shows 39 works; `/trail/<efficient-programs-id>` shows three waypoints, one active, one detour spur.
 - With reduced motion enabled, nothing on the trail animates.
