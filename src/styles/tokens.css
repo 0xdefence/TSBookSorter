@@ -1,0 +1,59 @@
+/* The Erin design tokens. The single source of colour, type and spacing.
+ *
+ * Dark-first, ink-and-paper, with warm earned-progress accents.
+ *
+ * Usage rule: amber is the "you are making progress" colour and must stay
+ * scarce -- streaks, the active waypoint, the stamp itself. Jade appears only
+ * at confirmed mastery. Coral is feedback, never punishment. A UI where amber
+ * is everywhere has no way left to say "here". */
+
+:root {
+  /* --- colour ------------------------------------------------------ */
+  --ink-950: #12121b;   /* page background — deep ink navy, not pure black */
+  --ink-800: #1c1c2a;   /* card and surface background */
+  --ink-600: #33334a;   /* borders, dividers, locked states */
+  --paper-100: #f3efe7; /* primary text — warm off-white, not stark white */
+  --paper-400: #a8a3b5; /* secondary and muted text */
+
+  --amber-500: #f0a93a; /* streaks, XP, active waypoint, stamp ink */
+  --jade-500: #2fd3a3;  /* mastery, correct — sparing, feels earned */
+  --coral-500: #ff6b5b; /* needs work — warm, not alarming */
+
+  /* --- type -------------------------------------------------------- */
+  --font-display: var(--font-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+
+  --text-display: 2rem;   /* 32/40 700 -1% — waypoint titles, screen headers */
+  --text-heading: 1.375rem; /* 22/28 600 — section headers */
+  --text-body: 1rem;      /* 16/24 400 — prose, prompts */
+  --text-caption: 0.8125rem; /* 13/18 500 +2% — labels, timestamps */
+  --text-data: 1.25rem;   /* 20/24 500 mono — measured progress only */
+
+  --leading-display: 2.5rem;
+  --leading-heading: 1.75rem;
+  --leading-body: 1.5rem;
+  --leading-caption: 1.125rem;
+  --leading-data: 1.5rem;
+
+  /* --- spacing (4px base) ------------------------------------------ */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* --- motion ------------------------------------------------------ */
+  --stamp-duration: 180ms;
+  --settle-duration: 220ms;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --stamp-duration: 1ms;
+    --settle-duration: 1ms;
+  }
+}

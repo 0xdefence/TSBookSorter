@@ -1,0 +1,16 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@/db/server",
+            "message": "src/db/server.ts holds the service-role key and is server-only. Import it from a Server Component or a Route Handler, never from a client component."
+          }
+        ]
+      }
+    ]
+  }
+}
