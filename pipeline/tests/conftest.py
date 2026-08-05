@@ -10,7 +10,18 @@ from kb.config import get_settings
 # (supabase/migrations/), applied with `supabase db reset` or `supabase db push`
 # — the pipeline no longer carries its own migration runner, so that one set of
 # definitions is what runs locally and what deploys to a hosted project.
-_REQUIRED_TABLES = ("works", "documents", "sections", "chunks", "pipeline_runs")
+_REQUIRED_TABLES = (
+    "works",
+    "documents",
+    "sections",
+    "chunks",
+    "pipeline_runs",
+    "concepts",
+    "stages",
+    "stage_prereqs",
+    "flashcards",
+    "concept_mastery",
+)
 
 _MISSING_SCHEMA_HINT = (
     "KB_DATABASE_URL points at a database without the pipeline schema "
