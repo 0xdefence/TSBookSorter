@@ -15,6 +15,30 @@ def test_migrations_create_expected_tables(db_conn):
     assert {"works", "documents", "sections", "chunks", "pipeline_runs"} <= tables
 
 
+def test_row_level_security_is_enabled_on_every_table(db_conn):
+    """RLS is the standard, and this test is what enforces it.
+
+    A new table added without `enable row level security` fails here, so the
+    convention cannot quietly lapse. Matters most for the learner_* tables in
+    Plan 2, which hold accessibility accommodations.
+    """
+    with db_conn.cursor() as cur:
+        cur.execute(
+            "select c.relname from pg_class c "
+            "join pg_namespace n on n.oid = c.relnamespace "
+            "where n.nspname = 'public' and c.relkind = 'r' "
+            "and not c.relrowsecurity "
+            "order by c.relname"
+        )
+        unprotected = [row[0] for row in cur.fetchall()]
+
+    assert unprotected == [], (
+        f"tables without RLS: {', '.join(unprotected)}. "
+        "Add `alter table <name> enable row level security;` to the migration "
+        "that creates them."
+    )
+
+
 def test_chunk_uniqueness_on_document_and_hash(db_conn):
     with db_conn.cursor() as cur:
         cur.execute(

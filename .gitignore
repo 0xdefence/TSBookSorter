@@ -10,12 +10,19 @@ node_modules
 # Subagent-driven-development scratch (ledgers, briefs, review packages)
 .superpowers/
 
+# Secrets — never commit. .env.example is the tracked template.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
 # Python
 __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
-pipeline/.env
 
 # Note: package.json, package-lock.json and tsconfig.json are intentionally
 # TRACKED. They were previously ignored, which left fresh clones and git
