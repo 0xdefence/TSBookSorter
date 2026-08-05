@@ -2929,9 +2929,11 @@ export function WaypointNode({
   const enterable = waypoint.state !== 'locked';
 
   // Both strings are built in JS rather than interpolated across JSX children.
-  // JSX would emit "25", " concept", "s" as three text nodes, and Testing
-  // Library's getByText matches per text node — so the assertion for
-  // "25 concepts" would fail against markup that renders correctly.
+  // Readability, not correctness: Testing Library concatenates the text-node
+  // children of a single element, so inline interpolation inside one <span>
+  // asserts fine either way. What WOULD break getByText is splitting a phrase
+  // across sibling ELEMENTS — so keep each label inside one element, however
+  // it is built.
   const count = waypoint.conceptIds.length;
   const conceptLabel = `${count} concept${count === 1 ? '' : 's'}`;
   const blockedLabel = `Complete ${blockedBy.join(' and ')} to unlock this waypoint`;
