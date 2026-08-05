@@ -111,5 +111,22 @@ def seed(
     typer.echo(f"seeded {inserted} works")
 
 
+@app.command("seed-graph")
+def seed_graph() -> None:
+    """Seed a demo knowledge graph for frontend development.
+
+    Requires `kb seed` to have run first — it looks up works by title.
+    """
+    from kb.seed_graph import seed_demo_graph
+
+    with connect() as conn:
+        result = seed_demo_graph(conn)
+        conn.commit()
+    typer.echo(
+        f"seeded {result.stages} waypoints across {result.works} trails "
+        f"({result.concepts} concepts, {result.flashcards} cards)"
+    )
+
+
 if __name__ == "__main__":
     app()
