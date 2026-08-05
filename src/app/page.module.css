@@ -1,0 +1,71 @@
+.main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-8);
+}
+
+.libraryLink {
+  font-size: var(--text-caption);
+  letter-spacing: 0.02em;
+  color: var(--paper-400);
+}
+
+.libraryLink:hover {
+  color: var(--paper-100);
+}
+
+.empty {
+  color: var(--paper-400);
+}
+
+.trails {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.trail {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-4);
+  background: var(--ink-800);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--space-2);
+  transition: border-color var(--settle-duration) var(--ease-settle);
+}
+
+.trail:hover {
+  border-color: var(--amber-500);
+}
+
+.title {
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
+  font-weight: 600;
+}
+
+.authors {
+  grid-column: 1;
+  font-size: var(--text-caption);
+  color: var(--paper-400);
+}
+
+/* The count is measured progress, so it takes the mono face and spans both
+ * rows — it reads as data you earned, not as a label. */
+.trail .data {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--amber-500);
+}
