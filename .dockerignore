@@ -1,0 +1,20 @@
+# Keep the web build context small and never let real secrets into an image.
+node_modules
+.next
+.git
+.superpowers
+books
+pipeline
+
+# Env files: exclude everything except the tracked template.
+.env
+.env.*
+!.env.example
+
+# Editor / OS cruft
+.DS_Store
+*.log
+
+# Test/dev artifacts not needed in the image
+tests
+.pytest_cache

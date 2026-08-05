@@ -1,0 +1,80 @@
+# Local development / demo stack for Erin.
+#
+# Postgres is NOT a service here -- it's supplied by `supabase start` running
+# on the HOST via the Supabase CLI (see README's "Getting started from
+# scratch"). Both services below reach it through `host.docker.internal`,
+# with `extra_hosts` added so that resolves on Linux too (Docker Desktop on
+# macOS/Windows provides it out of the box; Linux needs the explicit
+# host-gateway mapping).
+#
+# `.env.local` and `pipeline/.env` are fine to keep using for anything that
+# ISN'T a connection setting, but their SUPABASE_URL / KB_DATABASE_URL values
+# are `127.0.0.1`, which inside a container means "this container", not the
+# host running Supabase. So the connection settings are set explicitly below
+# instead of being left to whatever an env_file happens to contain.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      # `next dev` needs to see file changes; polling is the reliable option
+      # inside a bind-mounted container on macOS/Windows (Docker Desktop's
+      # native fs-event forwarding is inconsistent across platforms).
+      WATCHPACK_POLLING: "true"
+      # Host-reachable Data API. Override with `SUPABASE_URL=... docker
+      # compose up` if `supabase start` was configured on a non-default port.
+      SUPABASE_URL: ${SUPABASE_URL:-http://host.docker.internal:54321}
+      # Not secret for local Supabase (it's a fixed, well-known development
+      # JWT) but deliberately not hardcoded here -- see the "Running with
+      # Docker" section of the README for how to supply it. Left unset here
+      # so `docker compose build` never needs it; `getDb()` in
+      # src/db/server.ts throws a clear error at request time instead if
+      # it's still missing when the container actually starts serving.
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+    volumes:
+      # Bind-mount the source so edits hot-reload without a rebuild...
+      - .:/app
+      # ...but keep the image's own installed dependencies and build cache,
+      # which the bind mount above would otherwise shadow with whatever (or
+      # nothing) exists at these paths on the host.
+      - web_node_modules:/app/node_modules
+      - web_next_cache:/app/.next
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # A BATCH tool, not a server: it runs one `kb` command and exits. The
+  # "tools" profile keeps it out of `docker compose up`'s default set, so it
+  # never comes up on its own -- run it explicitly per job, e.g.:
+  #
+  #   docker compose run --rm pipeline kb seed
+  #   docker compose run --rm pipeline kb seed-graph
+  #   docker compose run --rm pipeline kb ingest /books/some-book.epub --work-title "..."
+  pipeline:
+    profiles: ["tools"]
+    build:
+      context: ./pipeline
+      dockerfile: Dockerfile
+    environment:
+      # Host-reachable Postgres (port 54322, the Supabase CLI's DB port).
+      # postgres/postgres is the local Supabase stack's fixed dev password,
+      # not a real secret -- see pipeline/.env.example, which is tracked
+      # with the same value.
+      KB_DATABASE_URL: ${KB_DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
+    volumes:
+      # Bind-mount the source so edits take effect without a rebuild. Note
+      # this does NOT shadow the venv: the image installs it to /opt/venv
+      # (outside /app) for exactly this reason -- see pipeline/Dockerfile.
+      - ./pipeline:/app
+      # Source files to ingest, from the host.
+      - ./books:/books
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  web_node_modules:
+  web_next_cache:

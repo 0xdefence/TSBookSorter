@@ -77,6 +77,54 @@ still works, for a source with no catalogue entry yet, but the CLI prints a
 warning, and the document will not appear in the app until it's linked to a
 work — every frontend query joins on `documents.work_id`.
 
+## Running with Docker
+
+A fresh clone can skip steps 3, 4, 7 and 8 above and run the app in a
+container instead — useful for a demo, or to avoid installing Node/uv
+locally. This is a **local development** setup, not a production image: it
+bind-mounts the source so edits hot-reload, same as `npm run dev` /
+`uv run kb` on the host.
+
+Postgres is still supplied by the Supabase CLI on the **host** — steps 1 and
+2 above (`supabase start`, `supabase db reset`) are still required. Compose
+only wraps `web` and `pipeline`; the containers reach the host's Supabase via
+`host.docker.internal`.
+
+```bash
+# 1–2 from above still apply: `supabase start`, `supabase db reset`.
+
+# The web container needs the service-role key. It's not secret for local
+# Supabase (a fixed, well-known dev JWT) but isn't hardcoded in the compose
+# file — export it from `supabase status` before bringing the stack up:
+export SUPABASE_SERVICE_ROLE_KEY=$(supabase status --output json | python3 -c \
+  "import json,sys;print(json.load(sys.stdin)['SERVICE_ROLE_KEY'])")
+
+# Starts the web app only, published on :3000. `docker compose build` builds
+# it; add `--profile tools` to also build `pipeline` (see below).
+docker compose up -d web
+```
+
+Visit `http://localhost:3000`.
+
+### Running the pipeline in Docker
+
+`pipeline` is a **batch** service, not a server — it's kept behind a Compose
+profile so `docker compose up` never starts it on its own. Invoke it per job
+with `docker compose run --rm`, same commands as the `uv run kb ...` flow
+above:
+
+```bash
+docker compose run --rm pipeline kb seed
+docker compose run --rm pipeline kb seed-graph
+
+# Drop source files into ./books on the host first (git-ignored, kept in the
+# repo as an empty directory) — it's bind-mounted to /books in the container.
+docker compose run --rm pipeline kb ingest /books/some-book.epub --work-title "Exact Title From works.title"
+```
+
+`--rm` cleans up the one-off container after each run. `docker compose down`
+stops and removes `web` when you're done.
+
 ## Running the tests
 
 Two independent suites, one per runtime:
