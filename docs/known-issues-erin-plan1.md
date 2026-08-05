@@ -299,6 +299,31 @@ doesn't read as unrelated churn.
 
 ---
 
+## Parked — process state as of 2026-08-05
+
+Work stopped here deliberately to start on containerisation. Three things are
+outstanding, and none of them is a code defect:
+
+**The fix wave itself is unreviewed.** Commit `8475bbf` applied all seven
+findings from the whole-branch review, including a behaviour change —
+`kb ingest --work-title`. Every other commit on this branch went through an
+independent review before being accepted; this one did not. A scoped re-review
+of `00ae1b1..8475bbf` is the outstanding step. Both suites are green (89
+pipeline, 24 web) and the tree is clean, so this is a missing gate rather than
+a known problem.
+
+**The branch is not merged.** `v0-frontenddesign` is 22 commits ahead of where
+it started. Local `main` is also one commit stale — it sits at `bc9d654`, behind
+`293dea0`, which is already on this branch.
+
+**`kb ingest --work-title` is new and lightly exercised.** It closes the gap
+where an ingested document could never appear in the app (`documents.work_id`
+was never set, and every frontend query inner-joins on it). It has three tests,
+but it has not been run against a real book end to end — no stages exist until
+Plan 2 builds `assemble`, so the full path cannot be exercised yet.
+
+---
+
 ## Not this document's job
 
 **Hosted `service_role` grants.** `supabase/migrations/20260806000002_grant_service_role.sql`'s
