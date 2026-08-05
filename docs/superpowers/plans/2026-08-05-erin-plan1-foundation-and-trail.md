@@ -20,7 +20,8 @@
 - **The mastery threshold is one shared constant**, `MASTERY_THRESHOLD = 0.7`, used by both readiness and stamping. Never inline the literal `0.7`.
 - **Single-player.** `user_id` is one constant, `DEMO_LEARNER_ID`, defined once.
 - **Vocabulary in all user-facing copy:** Trail, Waypoint, Detour, Concepts, Log entry, Stamped, Draft mark. Never: dungeon, boss, quest, XP.
-- **Design tokens are the only source of colour and spacing.** No hard-coded hex values or pixel values in component CSS.
+- **Design tokens are the only source of colour and of the spacing scale** — padding, gap and margin come from `--space-*`, colour from the palette tokens. No hex value appears outside `tokens.css`.
+  **Scope note:** this does NOT govern layout geometry or decorative texture. `trailLayout.ts`'s exported constants (`SPINE_X`, `ROW_HEIGHT`, `SPUR_X_OFFSET`, …) are the single named source for trail positions and stay in TypeScript, because moving them into CSS would separate them from the pure function that tests them. The contour gradient's px values are texture, not spacing. Component widths in `rem` are layout, not spacing scale. None of these are defects.
 - **Node 22+, npm** (the repo has `package-lock.json`).
 - **Every task ends with a commit.**
 
