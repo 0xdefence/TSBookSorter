@@ -1,27 +1,24 @@
 import Link from 'next/link';
 
 import type { ResolvedWaypoint } from '@/lib/readiness';
+import type { OffTrailLabel } from '@/db/queries/waypoints';
 
+import { WaypointMarker } from './WaypointMarker';
+import { DetourSpur } from './DetourSpur';
 import styles from './Trail.module.css';
-
-const MARK: Record<ResolvedWaypoint['state'], string> = {
-  stamped: '✓',
-  active: '◉',
-  available: '○',
-  locked: '●',
-};
 
 export function WaypointNode({
   waypoint,
-  x,
-  y,
   blockedBy,
+  detours,
+  isLast,
 }: {
   waypoint: ResolvedWaypoint;
-  x: number;
-  y: number;
   /** Titles of the waypoints this one is waiting on. */
   blockedBy: string[];
+  /** Cross-work prerequisites this waypoint requires. */
+  detours: OffTrailLabel[];
+  isLast: boolean;
 }) {
   const enterable = waypoint.state !== 'locked';
 
@@ -38,9 +35,7 @@ export function WaypointNode({
 
   const body = (
     <>
-      <span className={styles.mark} aria-hidden>
-        {MARK[waypoint.state]}
-      </span>
+      {waypoint.state === 'active' && <span className={styles.resume}>Resume here</span>}
       <span className={styles.waypointTitle}>{waypoint.title}</span>
       <span className={styles.conceptCount}>{conceptLabel}</span>
       {/* Locked states read as invitations, never a bare padlock. Naming the
@@ -49,22 +44,38 @@ export function WaypointNode({
       {waypoint.state === 'locked' && blockedBy.length > 0 && (
         <span className={styles.blocked}>{blockedLabel}</span>
       )}
+      {/* Detours live INSIDE the card of the waypoint that requires them. That
+          is what makes overlap impossible, and it is also the truer reading: a
+          detour is a property of this waypoint, not a thing floating beside
+          it. */}
+      {detours.map((detour) => (
+        <DetourSpur key={`${detour.workTitle}-${detour.title}`} label={detour} />
+      ))}
     </>
   );
 
+  const classes = [
+    styles.waypoint,
+    styles[waypoint.state],
+    waypoint.state === 'stamped' ? styles.covered : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div
-      className={`${styles.waypoint} ${styles[waypoint.state]}`}
-      style={{ left: x, top: y }}
-      data-testid={`waypoint-${waypoint.state}`}
-    >
+    <li className={classes} data-testid={`waypoint-${waypoint.state}`}>
+      <div className={styles.rail}>
+        <WaypointMarker state={waypoint.state} />
+        {!isLast && <div className={styles.connector} />}
+      </div>
+
       {enterable ? (
-        <Link href={`/waypoint/${waypoint.id}`} className={styles.waypointLink}>
+        <Link href={`/waypoint/${waypoint.id}`} className={styles.card}>
           {body}
         </Link>
       ) : (
-        body
+        <div className={styles.card}>{body}</div>
       )}
-    </div>
+    </li>
   );
 }

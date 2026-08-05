@@ -1,23 +1,34 @@
 .main {
   max-width: 42rem;
   margin: 0 auto;
-  padding: var(--space-12) var(--space-6);
+  padding: var(--space-12) var(--space-6) var(--space-16);
 }
 
 .header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: var(--space-4);
   margin-bottom: var(--space-8);
 }
 
-.libraryLink {
+.subtitle {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
   font-size: var(--text-caption);
   letter-spacing: 0.02em;
   color: var(--paper-400);
 }
 
-.libraryLink:hover {
+.libraryLink {
+  flex-shrink: 0;
+  font-size: var(--text-caption);
+  letter-spacing: 0.02em;
+  color: var(--paper-400);
+}
+
+.libraryLink:hover,
+.libraryLink:focus-visible {
   color: var(--paper-100);
 }
 
@@ -31,47 +42,109 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .trail {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-1) var(--space-4);
-  padding: var(--space-4);
+  display: block;
+  padding: var(--space-6);
   background: var(--ink-800);
   border: 1px solid var(--ink-600);
-  border-radius: var(--space-2);
-  transition: border-color var(--settle-duration) var(--ease-settle);
+  border-radius: var(--space-3);
+  transition:
+    border-color var(--settle-duration) var(--ease-settle),
+    transform var(--settle-duration) var(--ease-settle);
 }
 
-.trail:hover {
-  border-color: var(--amber-500);
+.trail:hover,
+.trail:focus-visible {
+  border-color: var(--paper-400);
+  transform: translateY(-1px);
+}
+
+.trail:focus-visible {
+  outline: 2px solid var(--amber-500);
+  outline-offset: 2px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .title {
   font-size: var(--text-heading);
   line-height: var(--leading-heading);
   font-weight: 600;
+  text-wrap: pretty;
+}
+
+/* The count is measured progress, so it takes the mono face — it reads as
+ * data you earned, not as a label.
+ *
+ * `:global()` is required. `.data` is declared in globals.css and applied as a
+ * plain string in the TSX; without it, CSS Modules hashes this selector into a
+ * class name that is never emitted onto any element — so the rule compiles,
+ * ships, and silently matches nothing. */
+.head :global(.data) {
+  flex-shrink: 0;
+  color: var(--amber-500);
 }
 
 .authors {
-  grid-column: 1;
+  display: block;
+  margin-top: var(--space-1);
   font-size: var(--text-caption);
   color: var(--paper-400);
 }
 
-/* The count is measured progress, so it takes the mono face and spans both
- * rows — it reads as data you earned, not as a label.
- *
- * `.data` here is the GLOBAL class from globals.css (applied via
- * className="data" in page.tsx, not styles.data) -- CSS Modules would
- * otherwise hash it to a scope this rule could never reach, and the
- * declarations below would compile into dead, unreachable CSS. :global()
- * targets the class as it actually appears in the rendered markup. */
-.trail :global(.data) {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
+/* --- progress ------------------------------------------------------- */
+
+.meter {
+  display: block;
+  height: 3px;
+  margin-top: var(--space-4);
+  border-radius: 999px;
+  background: var(--ink-600);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--jade-500);
+  transition: width var(--settle-duration) var(--ease-settle);
+}
+
+/* --- what to do next ------------------------------------------------ */
+
+.next {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--paper-100);
+}
+
+.nextLabel {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--amber-500);
+}
+
+@media (max-width: 34rem) {
+  .main {
+    padding: var(--space-8) var(--space-4) var(--space-12);
+  }
+
+  .trail {
+    padding: var(--space-4);
+  }
 }

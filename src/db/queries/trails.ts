@@ -10,6 +10,14 @@ export interface TrailSummary {
   authors: string[];
   waypointCount: number;
   stampedCount: number;
+  /**
+   * The waypoint to resume at — the lowest-ordinal one not yet stamped.
+   *
+   * The single most useful thing the Log can tell you. Without it the home
+   * screen is a list of books with numbers next to them, and you still have to
+   * open one to find out what to do.
+   */
+  nextWaypointTitle: string | null;
 }
 
 export interface CatalogueEntry {
@@ -33,7 +41,8 @@ export async function listTrailsInProgress(): Promise<TrailSummary[]> {
 
   const { data: stages, error: stagesError } = await db
     .from('stages')
-    .select('id, documents!inner(work_id, works!inner(id, title, authors))');
+    .select('id, ordinal, title, documents!inner(work_id, works!inner(id, title, authors))')
+    .order('ordinal');
   if (stagesError) throw stagesError;
 
   const { data: mastery, error: masteryError } = await db
@@ -65,6 +74,7 @@ export async function listTrailsInProgress(): Promise<TrailSummary[]> {
       authors: work.authors,
       waypointCount: 0,
       stampedCount: 0,
+      nextWaypointTitle: null,
     };
 
     summary.waypointCount += 1;
@@ -73,6 +83,10 @@ export async function listTrailsInProgress(): Promise<TrailSummary[]> {
     // A waypoint teaching nothing counts as stamped, matching resolveTrail.
     if (concepts.every((id) => masteredConcepts.has(id))) {
       summary.stampedCount += 1;
+    } else if (summary.nextWaypointTitle === null) {
+      // Stages arrive ordered by ordinal, so the first unstamped one we see is
+      // the lowest — which is the waypoint resolveTrail marks active.
+      summary.nextWaypointTitle = stage.title;
     }
 
     byWork.set(work.id, summary);
