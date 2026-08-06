@@ -49,6 +49,11 @@ The loop does close, though: answering a quest writes `concept_mastery`, and XP,
 the streak, the weekly goal and the progress grid are all derived from those rows
 — there is no separate score to drift out of sync with what you demonstrated.
 
+The hosted `tsbooksorter` project carries all seven migrations as of
+2026-08-06, but **no seed data** — schema only. Run `kb seed` and
+`kb seed-graph` against it before pointing a hosted client at it. See
+[`docs/known-issues-v0-plan1.md`](./docs/known-issues-v0-plan1.md).
+
 The design documents are the real specification, and they explain *why* rather
 than *what*:
 

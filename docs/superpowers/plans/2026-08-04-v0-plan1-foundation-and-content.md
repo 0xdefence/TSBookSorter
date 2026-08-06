@@ -1,5 +1,21 @@
 # v0 Plan 1 — Foundation & Content Ingestion
 
+> **Status: complete — all 12 tasks delivered.** Marked off 2026-08-06.
+>
+> Evidence: `cd pipeline && uv run pytest` passes 89 tests, and CI runs that
+> suite against a freshly migrated database on every pull request. Task 11's
+> manual step ("verify against a real book") is ticked on the evidence of 34
+> ingested documents and 107 chunks in the development database, not a recorded
+> transcript.
+>
+> **One deliverable has since been deliberately removed.** Task 3 is titled
+> "Database migrations and runner"; the runner is gone. Schema is now owned
+> solely by `supabase/migrations/`, applied with the Supabase CLI, so a single
+> set of definitions runs locally, in CI and in production. The task was
+> completed as written and then superseded — see the note in
+> `pipeline/tests/conftest.py`.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ingest an EPUB, PDF or Markdown source into Supabase Postgres as content-addressed chunks with computed traits, resumably and idempotently.
@@ -84,7 +100,7 @@ pipeline/
 - Consumes: nothing
 - Produces: `kb.config.get_settings() -> Settings` with fields `database_url: str`, `target_chunk_tokens: int = 800`, `chunk_overlap_tokens: int = 80`, `min_chars_per_page: int = 50`, `parser_version: str = "1"`. Cached via `functools.lru_cache`, so tests must call `get_settings.cache_clear()` after changing env vars.
 
-- [ ] **Step 1: Create the package layout and `pyproject.toml`**
+- [x] **Step 1: Create the package layout and `pyproject.toml`**
 
 ```bash
 mkdir -p pipeline/src/kb/parsing pipeline/migrations pipeline/tests/fixtures
@@ -155,7 +171,7 @@ KB_TARGET_CHUNK_TOKENS=800
 KB_CHUNK_OVERLAP_TOKENS=80
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `pipeline/tests/test_config.py`:
 
@@ -192,7 +208,7 @@ def test_settings_are_cached(monkeypatch):
     assert get_settings() is get_settings()
 ```
 
-- [ ] **Step 3: Run the test to verify it fails**
+- [x] **Step 3: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_config.py -v
@@ -200,7 +216,7 @@ cd pipeline && uv run pytest tests/test_config.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.config'`
 
-- [ ] **Step 4: Write the minimal implementation**
+- [x] **Step 4: Write the minimal implementation**
 
 `pipeline/src/kb/config.py`:
 
@@ -237,7 +253,7 @@ def get_settings() -> Settings:
     return Settings()
 ```
 
-- [ ] **Step 5: Run the tests to verify they pass**
+- [x] **Step 5: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_config.py -v
@@ -245,7 +261,7 @@ cd pipeline && uv run pytest tests/test_config.py -v
 
 Expected: 3 passed
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pipeline/
@@ -264,7 +280,7 @@ git commit -m "feat(pipeline): scaffold Python package and settings"
 - Consumes: nothing
 - Produces: `normalise_text(text: str) -> str`, `hash_text(text: str) -> str`, `hash_bytes(data: bytes) -> str`. All hashes are lowercase hex SHA-256, 64 characters.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `pipeline/tests/test_hashing.py`:
 
@@ -296,7 +312,7 @@ def test_hashes_are_64_char_lowercase_hex():
     assert all(c in "0123456789abcdef" for c in digest)
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_hashing.py -v
@@ -304,7 +320,7 @@ cd pipeline && uv run pytest tests/test_hashing.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.hashing'`
 
-- [ ] **Step 3: Write the minimal implementation**
+- [x] **Step 3: Write the minimal implementation**
 
 `pipeline/src/kb/hashing.py`:
 
@@ -337,7 +353,7 @@ def hash_text(text: str) -> str:
     return hash_bytes(normalise_text(text).encode("utf-8"))
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_hashing.py -v
@@ -345,7 +361,7 @@ cd pipeline && uv run pytest tests/test_hashing.py -v
 
 Expected: 5 passed
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pipeline/src/kb/hashing.py pipeline/tests/test_hashing.py
@@ -366,7 +382,7 @@ git commit -m "feat(pipeline): content-addressing helpers"
 
 **Prerequisite:** a running Postgres 15+. Local Supabase (`supabase start`) exposes one on port 54322. Set `KB_DATABASE_URL` before running the `db`-marked tests.
 
-- [ ] **Step 1: Write the migration SQL**
+- [x] **Step 1: Write the migration SQL**
 
 `pipeline/migrations/001_extensions_and_enums.sql`:
 
@@ -493,7 +509,7 @@ create table if not exists pipeline_runs (
 );
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `pipeline/tests/test_migrations.py`:
 
@@ -591,7 +607,7 @@ def db_conn(migrated_database: str):
         conn.rollback()
 ```
 
-- [ ] **Step 3: Run the test to verify it fails**
+- [x] **Step 3: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_migrations.py -v
@@ -599,7 +615,7 @@ cd pipeline && uv run pytest tests/test_migrations.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.db'`
 
-- [ ] **Step 4: Write the minimal implementation**
+- [x] **Step 4: Write the minimal implementation**
 
 `pipeline/src/kb/db.py`:
 
@@ -651,7 +667,7 @@ def apply_migrations(conn: psycopg.Connection) -> list[str]:
     return applied
 ```
 
-- [ ] **Step 5: Start Postgres and run the tests**
+- [x] **Step 5: Start Postgres and run the tests**
 
 ```bash
 # If using local Supabase:
@@ -663,7 +679,7 @@ cd pipeline && uv run pytest tests/test_migrations.py -v
 
 Expected: 3 passed. If `KB_DATABASE_URL` is unset the tests skip rather than fail — confirm you see "passed", not "skipped".
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pipeline/migrations pipeline/src/kb/db.py pipeline/tests/conftest.py pipeline/tests/test_migrations.py
@@ -686,7 +702,7 @@ git commit -m "feat(pipeline): content and ledger migrations with runner"
   - `finish_run(conn, run_id: UUID, status: str, error: dict | None = None, tokens_in: int | None = None, tokens_out: int | None = None) -> None`
   - `status` must be one of `"complete" | "failed" | "partial"`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `pipeline/tests/test_ledger.py`:
 
@@ -744,7 +760,7 @@ def test_restarting_a_stage_reuses_the_row(db_conn, document_id):
     assert is_complete(db_conn, document_id, "parse", "hash-3") is True
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_ledger.py -v
@@ -752,7 +768,7 @@ cd pipeline && uv run pytest tests/test_ledger.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.ledger'`
 
-- [ ] **Step 3: Write the minimal implementation**
+- [x] **Step 3: Write the minimal implementation**
 
 `pipeline/src/kb/ledger.py`:
 
@@ -822,7 +838,7 @@ def finish_run(
         )
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_ledger.py -v
@@ -830,7 +846,7 @@ cd pipeline && uv run pytest tests/test_ledger.py -v
 
 Expected: 5 passed
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pipeline/src/kb/ledger.py pipeline/tests/test_ledger.py
@@ -855,7 +871,7 @@ git commit -m "feat(pipeline): pipeline_runs ledger with idempotent restarts"
 
 `char_start` / `char_end` index into `ParsedDocument.text`. Section ranges must be contiguous and cover the whole document.
 
-- [ ] **Step 1: Create the fixture**
+- [x] **Step 1: Create the fixture**
 
 `pipeline/tests/fixtures/sample.md`:
 
@@ -877,7 +893,7 @@ Struct padding wastes space when fields are ordered carelessly.
 Threads share memory and that is the whole problem.
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `pipeline/tests/test_parse_markdown.py`:
 
@@ -984,7 +1000,7 @@ def test_document_metadata():
     assert "cache lines are sixty-four bytes" in doc.text.lower()
 ```
 
-- [ ] **Step 3: Run the test to verify it fails**
+- [x] **Step 3: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_parse_markdown.py -v
@@ -992,7 +1008,7 @@ cd pipeline && uv run pytest tests/test_parse_markdown.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.parsing.markdown'`
 
-- [ ] **Step 4: Write the parser contract**
+- [x] **Step 4: Write the parser contract**
 
 `pipeline/src/kb/parsing/base.py`:
 
@@ -1032,7 +1048,7 @@ class ParsedDocument(BaseModel):
     page_breaks: list[int] = Field(default_factory=list)
 ```
 
-- [ ] **Step 5: Write the Markdown parser**
+- [x] **Step 5: Write the Markdown parser**
 
 `pipeline/src/kb/parsing/markdown.py`:
 
@@ -1126,7 +1142,7 @@ def parse_markdown(path: Path) -> ParsedDocument:
     )
 ```
 
-- [ ] **Step 6: Run the tests to verify they pass**
+- [x] **Step 6: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_parse_markdown.py -v
@@ -1134,7 +1150,7 @@ cd pipeline && uv run pytest tests/test_parse_markdown.py -v
 
 Expected: 5 passed
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pipeline/src/kb/parsing pipeline/tests/test_parse_markdown.py pipeline/tests/fixtures/sample.md
@@ -1155,7 +1171,7 @@ git commit -m "feat(pipeline): parser contract and Markdown parser"
 
 The fixture is generated rather than downloaded so tests are hermetic and need no network.
 
-- [ ] **Step 1: Write the fixture generator**
+- [x] **Step 1: Write the fixture generator**
 
 `pipeline/tests/fixtures/make_epub.py`:
 
@@ -1250,7 +1266,7 @@ def write_epub(path: Path) -> Path:
     return path
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `pipeline/tests/test_parse_epub.py`:
 
@@ -1304,7 +1320,7 @@ def test_epubs_have_no_pages(epub_path):
     assert parse_epub(epub_path).page_breaks == []
 ```
 
-- [ ] **Step 3: Run the test to verify it fails**
+- [x] **Step 3: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_parse_epub.py -v
@@ -1312,7 +1328,7 @@ cd pipeline && uv run pytest tests/test_parse_epub.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.parsing.epub'`
 
-- [ ] **Step 4: Write the EPUB parser**
+- [x] **Step 4: Write the EPUB parser**
 
 `pipeline/src/kb/parsing/epub.py`:
 
@@ -1408,7 +1424,7 @@ def parse_epub(path: Path) -> ParsedDocument:
     )
 ```
 
-- [ ] **Step 5: Run the tests to verify they pass**
+- [x] **Step 5: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_parse_epub.py -v
@@ -1416,7 +1432,7 @@ cd pipeline && uv run pytest tests/test_parse_epub.py -v
 
 Expected: 5 passed
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pipeline/src/kb/parsing/epub.py pipeline/tests/test_parse_epub.py pipeline/tests/fixtures/make_epub.py
@@ -1439,7 +1455,7 @@ git commit -m "feat(pipeline): EPUB parser with TOC-derived sections"
 
 A PDF averaging fewer than `settings.min_chars_per_page` extractable characters per page is rejected as scanned. OCR is out of scope (spec §8).
 
-- [ ] **Step 1: Write the fixture generator**
+- [x] **Step 1: Write the fixture generator**
 
 `pipeline/tests/fixtures/make_pdf.py`:
 
@@ -1505,7 +1521,7 @@ def write_outlined_pdf(path: Path) -> Path:
     return path
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 `pipeline/tests/test_parse_pdf.py`:
 
@@ -1603,7 +1619,7 @@ def test_dispatch_rejects_unknown_types(tmp_path):
         parse(unknown)
 ```
 
-- [ ] **Step 3: Run the test to verify it fails**
+- [x] **Step 3: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_parse_pdf.py -v
@@ -1611,7 +1627,7 @@ cd pipeline && uv run pytest tests/test_parse_pdf.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.parsing.pdf'`
 
-- [ ] **Step 4: Write the PDF parser**
+- [x] **Step 4: Write the PDF parser**
 
 `pipeline/src/kb/parsing/pdf.py`:
 
@@ -1738,7 +1754,7 @@ def parse_pdf(
     )
 ```
 
-- [ ] **Step 5: Write the dispatcher**
+- [x] **Step 5: Write the dispatcher**
 
 `pipeline/src/kb/parsing/dispatch.py`:
 
@@ -1770,7 +1786,7 @@ def parse(path: Path) -> ParsedDocument:
     return parser(path)
 ```
 
-- [ ] **Step 6: Run the tests to verify they pass**
+- [x] **Step 6: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_parse_pdf.py -v
@@ -1778,7 +1794,7 @@ cd pipeline && uv run pytest tests/test_parse_pdf.py -v
 
 Expected: 6 passed
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pipeline/src/kb/parsing/pdf.py pipeline/src/kb/parsing/dispatch.py pipeline/tests/test_parse_pdf.py pipeline/tests/fixtures/make_pdf.py
@@ -1802,7 +1818,7 @@ git commit -m "feat(pipeline): PDF parser, scanned-source rejection, and dispatc
 
 Sections shorter than the target become one `canonical_section` chunk. Longer sections are split on paragraph boundaries into `fixed_window` chunks. Documents whose only section is synthetic produce `fixed_window` chunks throughout.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `pipeline/tests/test_segment.py`:
 
@@ -1939,7 +1955,7 @@ def test_page_numbers_are_derived_when_page_breaks_exist():
     assert chunks[-1].page_start == 2
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_segment.py -v
@@ -1947,7 +1963,7 @@ cd pipeline && uv run pytest tests/test_segment.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.segment'`
 
-- [ ] **Step 3: Write the segmenter**
+- [x] **Step 3: Write the segmenter**
 
 `pipeline/src/kb/segment.py`:
 
@@ -2077,7 +2093,7 @@ def segment(
     return drafts
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_segment.py -v
@@ -2085,7 +2101,7 @@ cd pipeline && uv run pytest tests/test_segment.py -v
 
 Expected: 9 passed
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pipeline/src/kb/segment.py pipeline/tests/test_segment.py
@@ -2106,7 +2122,7 @@ git commit -m "feat(pipeline): segmentation with the no-text-loss invariant"
 
 Densities are in `[0.0, 1.0]`. `exposition` is **not** computed here — it arrives as an extra field on the extraction call in Plan 2 (spec §6).
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `pipeline/tests/test_traits.py`:
 
@@ -2210,7 +2226,7 @@ def test_empty_text_is_handled():
     assert traits.language is None
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_traits.py -v
@@ -2218,7 +2234,7 @@ cd pipeline && uv run pytest tests/test_traits.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.traits'`
 
-- [ ] **Step 3: Write the traits module**
+- [x] **Step 3: Write the traits module**
 
 `pipeline/src/kb/traits.py`:
 
@@ -2347,7 +2363,7 @@ def compute_traits(text: str) -> ChunkTraits:
     )
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_traits.py -v
@@ -2355,7 +2371,7 @@ cd pipeline && uv run pytest tests/test_traits.py -v
 
 Expected: 7 passed
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pipeline/src/kb/traits.py pipeline/tests/test_traits.py
@@ -2377,7 +2393,7 @@ git commit -m "feat(pipeline): deterministic chunk traits"
   - `replace_sections(conn, document_id: UUID, doc: ParsedDocument) -> dict[int, UUID]` — maps section ordinal to row id.
   - `upsert_chunks(conn, document_id: UUID, drafts: list[ChunkDraft], section_ids: dict[int, UUID], traits: dict[int, ChunkTraits]) -> int` — returns rows written.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `pipeline/tests/test_persist.py`:
 
@@ -2481,7 +2497,7 @@ def test_rerunning_chunks_does_not_duplicate(db_conn, doc):
         assert cur.fetchone()[0] == len(drafts)
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_persist.py -v
@@ -2489,7 +2505,7 @@ cd pipeline && uv run pytest tests/test_persist.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.persist'`
 
-- [ ] **Step 3: Write the persistence module**
+- [x] **Step 3: Write the persistence module**
 
 `pipeline/src/kb/persist.py`:
 
@@ -2601,7 +2617,7 @@ def upsert_chunks(
     return len(drafts)
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_persist.py -v
@@ -2609,7 +2625,7 @@ cd pipeline && uv run pytest tests/test_persist.py -v
 
 Expected: 5 passed
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pipeline/src/kb/persist.py pipeline/tests/test_persist.py
@@ -2632,7 +2648,7 @@ git commit -m "feat(pipeline): document, section and chunk persistence"
   - `kb ingest <path> [--force]` — run parse → segment → traits → persist, skipping stages already recorded complete unless `--force`
   - `kb.cli.ingest_source(conn, path: Path, force: bool = False) -> IngestResult` where `IngestResult` is a Pydantic model with `document_id: UUID`, `chunks_written: int`, `skipped: bool`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `pipeline/tests/test_cli.py`:
 
@@ -2707,7 +2723,7 @@ def test_unsupported_source_raises(db_conn, tmp_path):
         ingest_source(db_conn, unsupported)
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_cli.py -v
@@ -2715,7 +2731,7 @@ cd pipeline && uv run pytest tests/test_cli.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.cli'`
 
-- [ ] **Step 3: Write the CLI**
+- [x] **Step 3: Write the CLI**
 
 `pipeline/src/kb/cli.py`:
 
@@ -2816,7 +2832,7 @@ if __name__ == "__main__":
     app()
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_cli.py -v
@@ -2824,7 +2840,7 @@ cd pipeline && uv run pytest tests/test_cli.py -v
 
 Expected: 5 passed
 
-- [ ] **Step 5: Run the whole suite**
+- [x] **Step 5: Run the whole suite**
 
 ```bash
 cd pipeline && uv run pytest -v
@@ -2832,7 +2848,7 @@ cd pipeline && uv run pytest -v
 
 Expected: all tests pass, none skipped (confirm `KB_DATABASE_URL` is exported).
 
-- [ ] **Step 6: Verify manually against a real book**
+- [x] **Step 6: Verify manually against a real book**
 
 ```bash
 cd pipeline
@@ -2852,7 +2868,7 @@ order by s.ordinal;
 
 Expected: one row per chapter, chunk counts roughly proportional to chapter length, average token counts near 800.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pipeline/src/kb/cli.py pipeline/tests/test_cli.py
@@ -2876,7 +2892,7 @@ git commit -m "feat(pipeline): CLI with resumable end-to-end ingestion"
 
 Spec §2 requires the 39 books in `src/data/bookShelf.ts` to become `works` rows. Nothing else in this plan writes to `works`, so without this task the table stays empty and `documents.work_id` is always NULL. The TypeScript file is parsed with a regex rather than executed — it is a plain array literal, and shelling out to Node from the Python pipeline would couple the two toolchains for no benefit.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `pipeline/tests/test_seed.py`:
 
@@ -2935,7 +2951,7 @@ def test_seeded_works_carry_difficulty_as_metadata_only(db_conn):
         assert cur.fetchone()[0] == "expert"
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd pipeline && uv run pytest tests/test_seed.py -v
@@ -2943,7 +2959,7 @@ cd pipeline && uv run pytest tests/test_seed.py -v
 
 Expected: FAIL — `ModuleNotFoundError: No module named 'kb.seed'`
 
-- [ ] **Step 3: Write the seeder**
+- [x] **Step 3: Write the seeder**
 
 `pipeline/src/kb/seed.py`:
 
@@ -3040,7 +3056,7 @@ def seed_works(conn: psycopg.Connection, works: list[SeedWork]) -> int:
     return inserted
 ```
 
-- [ ] **Step 4: Add the CLI command**
+- [x] **Step 4: Add the CLI command**
 
 Append to `pipeline/src/kb/cli.py`, immediately before the `if __name__ == "__main__":` block:
 
@@ -3061,7 +3077,7 @@ def seed(
     typer.echo(f"seeded {inserted} works")
 ```
 
-- [ ] **Step 5: Run the tests to verify they pass**
+- [x] **Step 5: Run the tests to verify they pass**
 
 ```bash
 cd pipeline && uv run pytest tests/test_seed.py -v
@@ -3069,7 +3085,7 @@ cd pipeline && uv run pytest tests/test_seed.py -v
 
 Expected: 4 passed
 
-- [ ] **Step 6: Verify the CLI command**
+- [x] **Step 6: Verify the CLI command**
 
 ```bash
 cd pipeline && uv run kb seed
@@ -3077,7 +3093,7 @@ cd pipeline && uv run kb seed
 
 Expected: `seeded 39 works` on the first run, `seeded 0 works` on the second.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pipeline/src/kb/seed.py pipeline/src/kb/cli.py pipeline/tests/test_seed.py

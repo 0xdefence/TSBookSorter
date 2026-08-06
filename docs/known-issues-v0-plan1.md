@@ -9,8 +9,8 @@ reviewed; Task 11 (CLI) is implemented but has open findings.
 |---|---|
 | Local | Supabase CLI 2.111.0, `supabase start` — Postgres 17.6 + pgvector on `127.0.0.1:54322` |
 | Hosted | Project `tsbooksorter`, **eu-west-2 (London)**, free tier. Project ref, connection strings and keys live in `.env` (git-ignored) — see `.env.example` for the shape. |
-| Schema | Owned by `supabase/migrations/`. `supabase db reset` locally, `supabase db push` to hosted. Six migrations exist as of 2026-08-05; see "Hosted push note" below for their push status. |
-| Tests | 75 passing against local Supabase |
+| Schema | Owned by `supabase/migrations/`. `supabase db reset` locally, `supabase db push` to hosted. **Seven migrations as of 2026-08-06, all applied to hosted** — see "Hosted push note" below. |
+| Tests | 89 pipeline (pytest) + 18 web (vitest), all green in CI |
 
 The database password is not stored in this repository. Reset it from
 Dashboard → Settings → Database if lost.
@@ -27,12 +27,40 @@ do not yet exist.
 the table-level `SELECT` privilege PostgREST needs — see that file's own header
 for why every table silently returned `42501` to `service_role` before it, RLS
 notwithstanding (`BYPASSRLS` does not confer table privileges). That migration
-is **local-only as of this writing.** Until it is included in a
-`supabase db push` to the hosted `tsbooksorter` project, hosted `service_role`
-cannot read *any* table through the Data API — not because of RLS, but because
-it was never granted `SELECT` in the first place. Push it before pointing any
-hosted-facing client (the Next.js app's `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`
-pair, per `.env.example`) at the hosted project.
+was **local-only when this note was written.** It has since been applied — see
+below.
+
+### Hosted push, resolved 2026-08-06
+
+All seven migrations are now applied to hosted `tsbooksorter`, and
+`supabase_migrations.schema_migrations` lists all seven, so the CLI and the
+database agree and a future `supabase db push` is a no-op rather than a
+re-run.
+
+The remote was found at **four of seven**, not empty: `works`, `documents`,
+`sections`, `chunks` and `pipeline_runs` existed, and the entire graph and
+learner half did not. Only the three genuinely pending migrations were applied,
+in order. Anyone tempted to "just re-run them all" against a hosted project
+should read the ledger first.
+
+Verified after the push:
+
+| Check | Result |
+|---|---|
+| Ledger | 7 versions |
+| Tables in `public` | 25 |
+| RLS enabled | 25 of 25, with **0 policies** — deny-all for `anon`/`authenticated`, as designed |
+| `concept_mastery` → `service_role` | `INSERT`, `SELECT`, `UPDATE` — and no `DELETE` |
+| Every other table → `service_role` | no `INSERT`/`UPDATE`/`DELETE`; the grant stayed scoped |
+
+That last row is the one worth re-checking after any future grant migration.
+The grading route relies on `max(existing, new)` so a weak retry cannot
+un-teach a concept, and a stray `DELETE` grant would route straight around that
+guarantee.
+
+**The hosted database has schema but no data.** Neither `kb seed` nor
+`kb seed-graph` has been run against it, so a hosted-facing client would render
+an empty library.
 
 **Related:** [`docs/known-issues-erin-plan1.md`](./known-issues-erin-plan1.md)
 records the Data API / trail-rendering findings from the branch review that
