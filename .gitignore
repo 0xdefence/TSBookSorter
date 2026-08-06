@@ -35,3 +35,6 @@ books/*
 # Note: package.json, package-lock.json and tsconfig.json are intentionally
 # TRACKED. They were previously ignored, which left fresh clones and git
 # worktrees with no build configuration at all.
+
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo

@@ -4,6 +4,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -13,43 +14,101 @@ body {
 }
 
 body {
-  background: var(--ink-950);
-  color: var(--paper-100);
-  font-family: var(--font-display);
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  font-weight: var(--weight-regular);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Let iOS Dynamic Type and desktop zoom scale the whole system. */
+  text-size-adjust: 100%;
 }
 
-h1 {
-  font-size: var(--text-display);
-  line-height: var(--leading-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+/* Headings default to the INTERFACE face. The serif is a deliberate escalation
+ * reserved for hero and milestone moments — a screen title, a score, a
+ * completed path — and is opted into with .serif. Applying it to every h2
+ * would spend the one gesture that makes those moments feel like moments. */
+h1,
+h2,
+h3 {
   margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: 0;
 }
 
-h2 {
-  font-size: var(--text-heading);
-  line-height: var(--leading-heading);
-  font-weight: 600;
-  margin: 0;
+.serif {
+  font-family: var(--font-serif);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
 }
 
-/* Mono is reserved for measured progress -- counts, scores, timestamps.
- * It is the signature typographic move: it makes progress read as data you
- * earned rather than decoration. Applying it to ordinary prose destroys that. */
+/* Uppercase tracked labels — section headers, eyebrows, metadata. One class so
+ * they cannot drift apart across screens. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Mono is reserved for measured quantities — counts, scores, dates, quoted
+ * source text. It makes a number read as something recorded rather than
+ * decorative. */
 .data {
   font-family: var(--font-mono);
-  font-size: var(--text-data);
-  line-height: var(--leading-data);
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Every interactive element clears the 44pt minimum. Declared once here so a
+ * new control cannot quietly ship below it. */
+a[class],
+button,
+[role='button'] {
+  min-height: var(--tap-min);
+}
+
+/* Inline links inside prose are text, not targets — exempt. */
+p a,
+li a,
+span a {
+  min-height: 0;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The accent doubles as the focus colour — it already means "actionable", so
+ * focus does not need a colour of its own. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -59,5 +118,15 @@ a {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Honour the OS high-contrast request rather than overriding it. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-secondary: var(--text);
+    --text-muted: #4a4740;
+    --line: var(--line-strong);
   }
 }

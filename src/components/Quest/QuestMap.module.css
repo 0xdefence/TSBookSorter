@@ -1,0 +1,271 @@
+.map {
+  padding-bottom: var(--space-4);
+}
+
+/* ------------------------------------------------------------- header */
+
+.header {
+  padding: var(--space-2) var(--gutter) var(--space-1);
+}
+
+/* A hero moment — the one place on this screen the serif appears. */
+.title {
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.subtitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sub);
+  color: var(--text-muted);
+}
+
+.progress {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  flex: none;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+}
+
+.empty {
+  padding: var(--space-4) var(--gutter);
+  color: var(--text-muted);
+  font-size: var(--text-sub);
+}
+
+/* --------------------------------------------------------------- path */
+
+/* The spine the steps hang off. A hairline, not a dashed rope — at this
+ * weight it recedes and the steps carry the eye instead. */
+.spine {
+  position: relative;
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.spine::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: var(--space-6);
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--line);
+  z-index: 0;
+}
+
+/* ------------------------------------------------------------ chapter */
+
+.chapter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.chapterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: calc(100% - var(--space-4));
+  padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--canvas);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapterCount {
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-subtle);
+}
+
+/* ---------------------------------------------------------------- step */
+
+.node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: var(--space-2) 0;
+  /* Offsets are fractions of an amplitude that shrinks with the viewport, so
+   * a step can never be pushed off a narrow screen. */
+  transform: translateX(calc(var(--offset) * min(4.5rem, 16vw)));
+}
+
+.nodeInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-half);
+  border-radius: var(--radius-lg);
+}
+
+.circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-sm);
+  color: var(--text-muted);
+  transition:
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+.circle svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: var(--stroke);
+}
+
+/* A restrained press response — scale only, no lift, no bounce. */
+a.nodeInner:active .circle {
+  transform: scale(0.96);
+}
+
+.number {
+  font-size: var(--text-lead);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 9rem;
+  text-align: center;
+}
+
+.questTitle {
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.reward {
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-subtle);
+}
+
+.start {
+  margin-top: var(--space-half);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+}
+
+/* -------------------------------------------------------------- states */
+
+.merged .circle {
+  background: var(--success-soft);
+  box-shadow: 0 0 0 1px var(--success-line);
+  color: var(--success);
+}
+
+/* The single step you are on. It is marked by fill and a ring, not by
+ * animation — a pulsing target in the corner of the eye is noise, and the
+ * brief for this app is calm. One filled node on a neutral screen is already
+ * the loudest thing there. */
+.current .circle {
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+  color: var(--accent-on);
+}
+
+.current .number {
+  color: var(--accent-on);
+  font-weight: var(--weight-semibold);
+}
+
+.available .circle {
+  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-sm);
+}
+
+.locked .circle {
+  background: var(--surface-sunk);
+  box-shadow: none;
+  color: var(--text-subtle);
+}
+
+.locked .questTitle {
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------- blocked */
+
+.blocked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  align-items: center;
+  max-width: 17rem;
+  margin-top: var(--space-1);
+  text-align: center;
+  font-size: var(--text-caption);
+  line-height: var(--leading-snug);
+  color: var(--text-muted);
+}
+
+.dependency {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--space-half);
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunk);
+  color: var(--text-muted);
+}
+
+.dependencyTag {
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}

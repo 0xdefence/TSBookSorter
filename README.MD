@@ -1,16 +1,18 @@
 # Erin
 
-Erin is a learning app built around a simple idea: **a book is a trail, and you
+Erin is a learning app built around a simple idea: **a book is a path, and you
 walk it by explaining what you learned in your own words.**
 
 Content is decomposed into concepts, those concepts are ordered by what they
-assume, and the result is rendered as a topographic trail of waypoints that
-unlock as you demonstrate understanding. Because concepts are canonical across
-the whole library, mastering one in a systems book already counts when a
-machine-learning book asks for it.
+assume, and the result is rendered as a path of quests that unlock as you
+demonstrate understanding. Because concepts are canonical across the whole
+library, mastering one in a systems book already counts when a machine-learning
+book asks for it.
 
-It is styled as a field journal of a learning expedition — not a mascot app.
-The gamification is meant to stay credible to adult developers.
+The interface is editorial minimalism — a warm neutral canvas, near-black type,
+one accent colour that only ever appears to mean something. Progress is real
+rather than decorative: every number on the profile is derived from concepts you
+actually demonstrated, so the app cannot flatter you.
 
 ---
 
@@ -24,25 +26,34 @@ ones. Being specific, since the gap is not obvious from using it:
 | Parse EPUB / PDF / Markdown into sections | ✅ built |
 | Segment into chunks, compute chunk traits | ✅ built |
 | Extract concepts, resolve them, infer prerequisites, cluster topics, generate flashcards, assemble stages | ❌ **not built** |
-| The Log, the library, the trail | ✅ built |
-| Waypoint brief, flashcards, writing a log entry, grading, earning a stamp | ❌ **not built** |
+| Today, the library, the path map, the profile | ✅ built |
+| Quest brief, writing an answer, grading, mastering a concept | ✅ built |
+| Grading by a **model** rather than word overlap | ❌ **not built** |
+| Flashcards, spaced repetition scheduling | ❌ **not built** |
 
-Two consequences you will notice immediately when you run it:
+Three consequences you will notice immediately when you run it:
 
 - **The knowledge graph you see is hand-authored, not extracted.** `kb seed-graph`
-  writes a fixture shaped like real pipeline output — 4 waypoints across 2 books,
+  writes a fixture shaped like real pipeline output — 4 quests across 2 books,
   with one genuine cross-book prerequisite. It exists so the app could be built
   in parallel with the extraction stages. It is not a demo of extraction, because
   extraction does not exist yet.
-- **Only 2 of the 39 catalogued books have trails**, and every waypoint shows
-  `0/N` with the first one active. Nothing writes mastery yet — that arrives with
-  the grading path. This is expected, not broken.
+- **Grading is word overlap, not comprehension.** `src/lib/grading.ts` scores an
+  answer by measuring vocabulary shared with the concept's definition. It is
+  deterministic, it is testable, and it is *not* an assessment. Every result it
+  produces is flagged `offline: true` and the result screen says so on the
+  learner's behalf. Set `OPENROUTER_API_KEY` when the model path lands.
+- **Only 2 of the 39 catalogued books have paths.** This is expected, not broken.
+
+The loop does close, though: answering a quest writes `concept_mastery`, and XP,
+the streak, the weekly goal and the progress grid are all derived from those rows
+— there is no separate score to drift out of sync with what you demonstrated.
 
 The design documents are the real specification, and they explain *why* rather
 than *what*:
 
 - [`docs/superpowers/specs/2026-08-04-v0-ingestion-pipeline-design.md`](./docs/superpowers/specs/2026-08-04-v0-ingestion-pipeline-design.md) — the pipeline, the data model, and the reasoning behind both
-- [`docs/superpowers/specs/2026-08-05-erin-frontend-slice1-design.md`](./docs/superpowers/specs/2026-08-05-erin-frontend-slice1-design.md) — the app, the trail topology, and the grading contract
+- [`docs/superpowers/specs/2026-08-05-erin-frontend-slice1-design.md`](./docs/superpowers/specs/2026-08-05-erin-frontend-slice1-design.md) — the app, the path topology, and the grading contract. Written before the Trail/Waypoint → Path/Quest rename, so read its vocabulary against the table below.
 
 ---
 
@@ -53,14 +64,20 @@ the code, because the domain words are load-bearing.
 
 | Schema | Erin calls it | Meaning |
 |---|---|---|
-| `works` | **Trail** | one book |
-| `stages` | **Waypoint** | a chapter-sized unit of it |
-| `stage_prereqs` within a work | the spine | the vertical line you walk |
-| `stage_prereqs` across works | **Detour** | a prerequisite from a *different* book, drawn branching off the side |
+| `works` | **Path** | one book |
+| `stages` | **Quest** | a chapter-sized unit of it |
+| `sections` (via `stages.section_id`) | **Chapter** | the heading a run of quests sits under |
+| `stage_prereqs` within a work | the spine | the line the quests hang off |
+| `stage_prereqs` across works | **Dependency** | a prerequisite from a *different* book |
 | `concepts` | **Concepts** | deliberately unmetaphored — it is the honest word |
-| a written note | **Log entry** | what you write to be assessed |
-| mastery above threshold | **Stamped** | the waypoint is done |
-| partial credit | **Draft mark** | names what is missing, invites a revision |
+| mastery ≥ `MASTERY_THRESHOLD` | **Mastered** | the concept is held, permanently |
+| `updated_at` age | **Worth revisiting** | held a while ago; a suggestion, never a demotion |
+
+**Mastered and worth-revisiting are two different questions, deliberately.**
+`lib/readiness.ts` reads mastery and never reads freshness, so a concept going
+stale can never re-lock a quest — returning after a break finds the path exactly
+where you left it. `tests/lib/freshness.test.ts` asserts this directly rather
+than leaving it to whoever edits next to remember.
 
 ---
 
@@ -69,7 +86,7 @@ the code, because the domain words are load-bearing.
 | | |
 |---|---|
 | `pipeline/` | Python CLI (`kb`), run with `uv run kb ...` from inside `pipeline/`. Parses a source file, segments it into chunks, and writes rows to Postgres. |
-| `src/` | Next.js app. Reads the same Postgres through Supabase's Data API and renders the trail. |
+| `src/` | Next.js app. Reads the same Postgres through Supabase's Data API, renders the path, and writes `concept_mastery` when an answer is graded. |
 
 **Postgres is the interface between them, deliberately.** The pipeline exposes
 no HTTP API and the app never calls it — every hand-off is a row in a table.
@@ -125,7 +142,7 @@ cp pipeline/.env.example pipeline/.env
 #    Must run before step 6, which looks works up by title.
 cd pipeline && uv run kb seed && cd ..
 
-# 6. Seed the demo trail so the app has something to render (see Status
+# 6. Seed the demo path so the app has something to render (see Status
 #    above — this fixture is hand-authored, not extracted). Requires step 5.
 cd pipeline && uv run kb seed-graph && cd ..
 
@@ -136,10 +153,16 @@ npm run db:types
 npm run dev
 ```
 
-Visit `http://localhost:3000`. You should see two trails — *Computer Systems: A
-Programmer's Perspective* at `0/1` and *The Art of Writing Efficient Programs* at
-`0/3`. Open the latter: three waypoints, the bottom one active in amber, and a
-detour spur off the top one pointing at the other book.
+Visit `http://localhost:3000`. **Today** opens on a single Continue card for the
+next quest, with the weekly goal beneath it. Tap *See full path* for the map, or
+the **Library** tab for both paths — *Computer Systems: A Programmer's
+Perspective* at `0/1` and *The Art of Writing Efficient Programs* at `0/3`. Open
+the latter: three quests down the spine, the first one filled in the accent
+colour, and a cross-book dependency on the one above it.
+
+Open a quest, read the concepts, hit **Prove It**, and write a couple of
+sentences explaining them. Submitting scores the answer, writes
+`concept_mastery`, and the XP, streak and progress grid all move with it.
 
 ### Ingesting a real book
 
@@ -154,7 +177,7 @@ catalogue entry still ingests — but the CLI warns you, because **an unlinked
 document never appears in the app**: every frontend query joins on
 `documents.work_id`.
 
-Note that ingesting today produces sections and chunks, not waypoints. Waypoints
+Note that ingesting today produces sections and chunks, not quests. Quests
 require the extraction stages, which are not built (see Status).
 
 ---
@@ -249,8 +272,8 @@ persistence quietly stop being verified while CI stayed green.
 Findings from review that were deferred rather than fixed are tracked, not lost:
 
 - [`docs/known-issues-v0-plan1.md`](./docs/known-issues-v0-plan1.md) — the pipeline: ingestion, parsing, persistence, hosted environment
-- [`docs/known-issues-erin-plan1.md`](./docs/known-issues-erin-plan1.md) — the Data API layer, the trail renderer, and CI/process gaps
+- [`docs/known-issues-erin-plan1.md`](./docs/known-issues-erin-plan1.md) — the Data API layer, the path renderer, and CI/process gaps
 
 The most consequential open item is the first entry in the second file:
 PostgREST's `max_rows = 1000` truncates unbounded queries silently, and the
-worst instance would make the trail understate what a learner has demonstrated.
+worst instance would make the path understate what a learner has demonstrated.

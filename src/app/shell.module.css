@@ -1,0 +1,41 @@
+/* The shell. One column, one scroll container, one nav — every screen fills
+ * the same frame so moving between them feels like one app rather than a set
+ * of pages. */
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--canvas);
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--column);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--canvas);
+}
+
+/* Beyond the column width the app sits on the same canvas with a single
+ * hairline to mark its edge. A drop shadow here would turn the layout into a
+ * picture of a phone, which is a different and much worse idea. */
+@media (min-width: 30rem) {
+  .column {
+    border-inline: 1px solid var(--line);
+  }
+}
+
+/* The single scroll container. Screens never scroll independently, which is
+ * what keeps the nav pinned and transitions between screens seamless. */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-bottom: var(--space-2);
+}

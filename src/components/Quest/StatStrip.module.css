@@ -1,0 +1,64 @@
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--gutter) var(--space-1);
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+  color: var(--text-muted);
+}
+
+.stat svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  stroke-width: var(--stroke);
+}
+
+.figure {
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* The unit is quieter than the number. Without this the eye reads "days" and
+ * "XP" as loudly as the quantity, which is backwards. */
+.unit {
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+}
+
+.divider {
+  width: 1px;
+  height: 0.875rem;
+  background: var(--line-strong);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  flex: none;
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  /* Erin's mark: solid blood orange, white on top. The only place in the app
+   * where the accent appears as identity rather than as an action. */
+  background: var(--accent);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  color: var(--accent-on);
+  transition: background var(--dur) var(--ease-out);
+}
+
+.avatar:hover {
+  background: var(--accent-hover);
+}
