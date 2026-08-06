@@ -1,0 +1,23 @@
+-- Let service_role write concept_mastery.
+--
+-- 20260806000002_grant_service_role.sql granted SELECT only, and said why:
+-- "INSERT/UPDATE/DELETE are withheld until the migration that introduces that
+-- first write path grants them ... the first write path is the mastery-
+-- stamping work in Plan 2." This is that migration.
+--
+-- Scoped to the one table and the two verbs the grading route actually uses.
+-- `POST /api/quests/[stageId]/grade` upserts one row per concept the quest
+-- teaches, which PostgREST executes as INSERT ... ON CONFLICT DO UPDATE — so
+-- it needs both, and needs neither on any other table.
+--
+-- DELETE is still withheld everywhere. Nothing in the app deletes a row, and
+-- mastery in particular should not be erasable by a request: the grading route
+-- takes max(existing, new) precisely so a weak second attempt cannot un-teach
+-- a concept, and a DELETE grant would route around that guarantee.
+--
+-- Following the convention the previous grant migration set: per table, per
+-- verb, when a consumer actually needs it, never inherited by accident. The
+-- default-privilege template is deliberately NOT touched, so a table added by
+-- a later migration still arrives read-only.
+
+grant insert, update on table public.concept_mastery to service_role;

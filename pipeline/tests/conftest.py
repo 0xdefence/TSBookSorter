@@ -10,7 +10,18 @@ from kb.config import get_settings
 # (supabase/migrations/), applied with `supabase db reset` or `supabase db push`
 # — the pipeline no longer carries its own migration runner, so that one set of
 # definitions is what runs locally and what deploys to a hosted project.
-_REQUIRED_TABLES = ("works", "documents", "sections", "chunks", "pipeline_runs")
+_REQUIRED_TABLES = (
+    "works",
+    "documents",
+    "sections",
+    "chunks",
+    "pipeline_runs",
+    "concepts",
+    "stages",
+    "stage_prereqs",
+    "flashcards",
+    "concept_mastery",
+)
 
 _MISSING_SCHEMA_HINT = (
     "KB_DATABASE_URL points at a database without the pipeline schema "
@@ -70,3 +81,40 @@ def db_conn(migrated_database: str):
         conn.autocommit = False
         yield conn
         conn.rollback()
+
+
+@pytest.fixture
+def committed_work(migrated_database: str):
+    """A `works` row that other database connections can actually see.
+
+    `db_conn` wraps each test in a transaction that is rolled back, which is the
+    right default -- but the ingest CLI opens its OWN connection, so anything
+    written inside that uncommitted transaction is invisible to it. A test that
+    needs the CLI to find a work therefore needs the row committed.
+
+    It commits its own row rather than reading whatever `kb seed` happens to
+    have left behind. Depending on ambient database state is why the
+    `--work-title` test passed on every developer machine (which has 39 seeded
+    works) and failed the first time CI ever reached it, against a freshly
+    migrated and entirely empty database.
+
+    Teardown deletes the work; `documents.work_id` is `on delete cascade`, so
+    the document, sections and chunks the CLI wrote go with it.
+    """
+    title = "Erin Test Work -- CLI Linking"
+
+    with psycopg.connect(migrated_database, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "insert into works (kind, title, authors, subjects) "
+                "values ('book', %s, %s, %s) returning id",
+                (title, ["Test Author"], ["testing"]),
+            )
+            work_id = cur.fetchone()[0]
+
+    try:
+        yield work_id, title
+    finally:
+        with psycopg.connect(migrated_database, autocommit=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute("delete from works where id = %s", (work_id,))

@@ -1,0 +1,14 @@
+# Keep the pipeline build context small and never let real secrets or a
+# host-built (macOS/arm64) venv into the image.
+.venv
+.pytest_cache
+__pycache__
+*.pyc
+.git
+
+# Env files: exclude everything except the tracked template.
+.env
+.env.*
+!.env.example
+
+tests

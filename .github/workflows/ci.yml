@@ -47,6 +47,12 @@ jobs:
         with:
           enable-cache: true
 
+      # The migrations grant privileges to `service_role`, which the Supabase
+      # platform provisions and stock Postgres does not have. See
+      # supabase/ci/roles.sql for why this is a CI step rather than a migration.
+      - name: Create Supabase platform roles
+        run: psql "$KB_DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/ci/roles.sql
+
       - name: Apply Supabase migrations
         run: |
           set -euo pipefail
@@ -79,6 +85,113 @@ jobs:
             echo "::error::Tests were skipped — the database was almost certainly not reachable."
             exit 1
           fi
+
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+
+    # No database service. Every page reading Postgres declares
+    # `export const dynamic = 'force-dynamic'`, so `next build` never runs a
+    # query. If a future page forgets it, this job fails with a connection
+    # error — which is the alarm working, not a job that needs credentials.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  types:
+    name: Generated types match the schema
+    runs-on: ubuntu-latest
+
+    # "Postgres is the interface" is only true while the committed types match
+    # the migrations. A migration landed without `npm run db:types` breaks that
+    # guarantee silently — the app still builds, typed against a schema that no
+    # longer exists. This job is what makes the drift loud.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # See supabase/ci/roles.sql.
+      - name: Create Supabase platform roles
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/ci/roles.sql
+
+      - name: Apply Supabase migrations
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(supabase/migrations/*.sql)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::No migrations found in supabase/migrations/"
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            echo "applying $f"
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      # Pinned, not @latest: this job's entire value is that a failure means real
+      # schema drift. An unpinned generator can fail on a future release's
+      # formatting change instead (key ordering, comments, banner placement),
+      # which teaches people to ignore red here. 2.111.0 is the version
+      # docs/known-issues-v0-plan1.md records as the working local CLI, so CI and
+      # local dev agree. Bumping this pin is a deliberate act — do it alongside
+      # regenerating and committing src/db/types.generated.ts, not on its own.
+      - name: Regenerate types from the migrated schema
+        run: |
+          set -euo pipefail
+          # --schema public, matching `npm run db:types`. Without it the two
+          # environments disagree by construction: a real Supabase project
+          # exposes platform schemas (graphql_public) that stock Postgres has
+          # no extension for, so the generator emits a block CI can never
+          # reproduce. The app only ever reads `public`.
+          npx --yes supabase@2.111.0 gen types typescript \
+            --db-url "$DB_URL" --schema public > /tmp/types.regenerated.ts
+
+      - name: Fail if the committed types have drifted
+        run: |
+          set -euo pipefail
+          if ! diff -u src/db/types.generated.ts /tmp/types.regenerated.ts; then
+            echo "::error::src/db/types.generated.ts is stale. Run 'npm run db:types' and commit the result."
+            exit 1
+          fi
+          echo "generated types match the migrations"
 
   secrets:
     name: No committed secrets

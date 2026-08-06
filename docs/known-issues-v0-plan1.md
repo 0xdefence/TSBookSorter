@@ -9,7 +9,7 @@ reviewed; Task 11 (CLI) is implemented but has open findings.
 |---|---|
 | Local | Supabase CLI 2.111.0, `supabase start` — Postgres 17.6 + pgvector on `127.0.0.1:54322` |
 | Hosted | Project `tsbooksorter`, **eu-west-2 (London)**, free tier. Project ref, connection strings and keys live in `.env` (git-ignored) — see `.env.example` for the shape. |
-| Schema | Owned by `supabase/migrations/`. `supabase db reset` locally, `supabase db push` to hosted. All three migrations confirmed present on both. |
+| Schema | Owned by `supabase/migrations/`. `supabase db reset` locally, `supabase db push` to hosted. Six migrations exist as of 2026-08-05; see "Hosted push note" below for their push status. |
 | Tests | 75 passing against local Supabase |
 
 The database password is not stored in this repository. Reset it from
@@ -20,6 +20,25 @@ table holds accessibility data. Keeping it in the UK avoids international transf
 questions entirely. Those tables arrive in Plan 2 — **write Row Level Security
 policies alongside them, not after.** Nothing is exposed today because the tables
 do not yet exist.
+
+### Hosted push note
+
+`supabase/migrations/20260806000002_grant_service_role.sql` grants `service_role`
+the table-level `SELECT` privilege PostgREST needs — see that file's own header
+for why every table silently returned `42501` to `service_role` before it, RLS
+notwithstanding (`BYPASSRLS` does not confer table privileges). That migration
+is **local-only as of this writing.** Until it is included in a
+`supabase db push` to the hosted `tsbooksorter` project, hosted `service_role`
+cannot read *any* table through the Data API — not because of RLS, but because
+it was never granted `SELECT` in the first place. Push it before pointing any
+hosted-facing client (the Next.js app's `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`
+pair, per `.env.example`) at the hosted project.
+
+**Related:** [`docs/known-issues-erin-plan1.md`](./known-issues-erin-plan1.md)
+records the Data API / trail-rendering findings from the branch review that
+produced this note — including the `max_rows = 1000` truncation risk and the
+missing grants regression test that would have caught this class of gap
+sooner.
 
 Everything below was found by the two-stage review process during implementation.
 Nothing here is speculative — each item cites the code and the evidence.
