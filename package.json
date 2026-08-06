@@ -10,7 +10,7 @@
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:types": "supabase gen types typescript --local > src/db/types.generated.ts"
+    "db:types": "supabase gen types typescript --local --schema public > src/db/types.generated.ts"
   },
   "repository": {
     "type": "git",

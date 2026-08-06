@@ -47,6 +47,12 @@ jobs:
         with:
           enable-cache: true
 
+      # The migrations grant privileges to `service_role`, which the Supabase
+      # platform provisions and stock Postgres does not have. See
+      # supabase/ci/roles.sql for why this is a CI step rather than a migration.
+      - name: Create Supabase platform roles
+        run: psql "$KB_DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/ci/roles.sql
+
       - name: Apply Supabase migrations
         run: |
           set -euo pipefail
@@ -142,6 +148,10 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # See supabase/ci/roles.sql.
+      - name: Create Supabase platform roles
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/ci/roles.sql
+
       - name: Apply Supabase migrations
         run: |
           set -euo pipefail
@@ -166,8 +176,13 @@ jobs:
       - name: Regenerate types from the migrated schema
         run: |
           set -euo pipefail
+          # --schema public, matching `npm run db:types`. Without it the two
+          # environments disagree by construction: a real Supabase project
+          # exposes platform schemas (graphql_public) that stock Postgres has
+          # no extension for, so the generator emits a block CI can never
+          # reproduce. The app only ever reads `public`.
           npx --yes supabase@2.111.0 gen types typescript \
-            --db-url "$DB_URL" > /tmp/types.regenerated.ts
+            --db-url "$DB_URL" --schema public > /tmp/types.regenerated.ts
 
       - name: Fail if the committed types have drifted
         run: |
