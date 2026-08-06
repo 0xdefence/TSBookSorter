@@ -1,5 +1,23 @@
 # Erin Plan 1 — Foundation & Trail Implementation Plan
 
+> **Status: complete — all 8 tasks delivered.** Marked off 2026-08-06.
+>
+> Every task in this plan was built and shipped. Several of its deliverables
+> have since been **superseded** by the loop-closing work that followed, so read
+> the steps below as a record of what was done, not a description of the app as
+> it stands:
+>
+> | This plan built | Now |
+> |---|---|
+> | The Log at `/` | **Today** at `/`; the map moved to `/path/[workId]` |
+> | The trail at `/trail/[workId]` | the path map; `src/components/Trail/*` deleted |
+> | Ink-and-paper dark design tokens | light-first editorial system, one accent |
+> | Trail / Waypoint / Stamped / Detour | Path / Quest / Mastered / Dependency |
+>
+> `readiness.ts` — Task 6's core deliverable — survives untouched and is still
+> what decides which quests are open.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Land the remaining v0 database schema, seed a walkable demo knowledge graph, and build the Erin Next.js app up to a browsable topographic trail with correct waypoint states.
@@ -94,7 +112,7 @@ Lands every table and enum from v0 spec §4.3–4.9 that does not yet exist. Thi
 - Consumes: the five existing tables (`works`, `documents`, `sections`, `chunks`, `pipeline_runs`), the eight existing enums, and the `vector` extension — all from `20260805000001` and `20260805000002`.
 - Produces: tables `topics`, `concepts`, `concept_aliases`, `raw_concepts`, `concept_edges`, `broken_edges`, `concept_teachings`, `flashcards`, `flashcard_concepts`, `stages`, `stage_concepts`, `stage_prereqs`, `raw_concept_embeddings`, `concept_embeddings`, `chunk_embeddings`, `concept_merge_reviews`, `learner_profiles`, `learner_accommodations`, `learner_aptitudes`, `concept_mastery`. Enums `edge_source`, `teaching_role`, `card_kind`, `review_status`, `accommodation_kind`, `profile_source`, `aptitude_dimension`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Add to `pipeline/tests/test_migrations.py`, after the existing `test_migrations_create_expected_tables`:
 
@@ -192,12 +210,12 @@ def test_concept_mastery_level_is_bounded(db_conn):
             )
 ```
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run: `cd pipeline && uv run pytest tests/test_migrations.py -v`
 Expected: `test_graph_and_learner_tables_exist`, `test_graph_enums_exist`, `test_concept_edges_reject_self_loops` and `test_concept_mastery_level_is_bounded` all FAIL. The first two fail on the assertion; the last two fail with `psycopg.errors.UndefinedTable` for `concepts`.
 
-- [ ] **Step 3: Write the migration**
+- [x] **Step 3: Write the migration**
 
 Create `supabase/migrations/20260806000001_graph_and_learner.sql`.
 
@@ -475,7 +493,7 @@ alter table learner_aptitudes      enable row level security;
 alter table concept_mastery        enable row level security;
 ```
 
-- [ ] **Step 4: Apply the migration**
+- [x] **Step 4: Apply the migration**
 
 Run:
 ```bash
@@ -483,7 +501,7 @@ supabase db reset
 ```
 Expected: all five migrations apply with no error. If `supabase start` is not running, run it first.
 
-- [ ] **Step 5: Update the conftest required-table list**
+- [x] **Step 5: Update the conftest required-table list**
 
 In `pipeline/tests/conftest.py`, replace the `_REQUIRED_TABLES` tuple:
 
@@ -504,12 +522,12 @@ _REQUIRED_TABLES = (
 
 This makes a half-migrated database fail loudly with a useful message rather than producing confusing errors deep inside a seed test.
 
-- [ ] **Step 6: Run the full pipeline suite**
+- [x] **Step 6: Run the full pipeline suite**
 
 Run: `cd pipeline && uv run pytest -v`
 Expected: PASS, including the four new tests and the pre-existing 75.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add supabase/migrations/20260806000001_graph_and_learner.sql \
@@ -540,7 +558,7 @@ keys resolve."
 - Consumes: nothing from earlier tasks.
 - Produces: `pipeline/fixtures/bookShelf.ts` as the stable catalogue fixture path. An empty `src/`, ready for Task 4.
 
-- [ ] **Step 1: Update the seed test to the new path, and watch it fail**
+- [x] **Step 1: Update the seed test to the new path, and watch it fail**
 
 In `pipeline/tests/test_seed.py`, line 7 currently reads:
 
@@ -556,19 +574,19 @@ BOOKSHELF = Path(__file__).resolve().parents[1] / "fixtures" / "bookShelf.ts"
 
 `parents[1]` from `pipeline/tests/test_seed.py` is `pipeline/`; the old `parents[2]` was the repository root.
 
-- [ ] **Step 2: Run the seed test to verify it fails**
+- [x] **Step 2: Run the seed test to verify it fails**
 
 Run: `cd pipeline && uv run pytest tests/test_seed.py -v`
 Expected: FAIL — `FileNotFoundError` or an assertion about a missing file, because the fixture has not moved yet.
 
-- [ ] **Step 3: Move the fixture**
+- [x] **Step 3: Move the fixture**
 
 ```bash
 mkdir -p pipeline/fixtures
 git mv src/data/bookShelf.ts pipeline/fixtures/bookShelf.ts
 ```
 
-- [ ] **Step 4: Update the CLI default path**
+- [x] **Step 4: Update the CLI default path**
 
 In `pipeline/src/kb/cli.py`, the `seed` command currently reads:
 
@@ -590,12 +608,12 @@ Replace it with:
 
 `parents[2]` from `pipeline/src/kb/cli.py` is `pipeline/`. The old path used `parents[3]` to climb out to the repository root; the fixture now lives inside the pipeline, so it climbs one level less.
 
-- [ ] **Step 5: Run the seed test to verify it passes**
+- [x] **Step 5: Run the seed test to verify it passes**
 
 Run: `cd pipeline && uv run pytest tests/test_seed.py -v`
 Expected: PASS.
 
-- [ ] **Step 6: Delete the rest of the learning project**
+- [x] **Step 6: Delete the rest of the learning project**
 
 ```bash
 git rm src/data/userBase.ts src/data/userLogs.ts src/data/notePad.ts \
@@ -605,12 +623,12 @@ git rm src/data/userBase.ts src/data/userLogs.ts src/data/notePad.ts \
 
 `User.skillLevel` and `Book.difficulty`-as-a-gate go with these. v0 spec decision #10 retired both: an authored difficulty label is a second sequencing authority that will disagree with the graph.
 
-- [ ] **Step 7: Run the full pipeline suite**
+- [x] **Step 7: Run the full pipeline suite**
 
 Run: `cd pipeline && uv run pytest -v`
 Expected: PASS. Nothing in Python referenced the deleted TypeScript.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -642,7 +660,7 @@ The two works are real catalogue entries and the prerequisite between them is re
 - Consumes: `kb.db.connect`, and the tables from Task 1. `works` rows seeded by `kb seed`.
 - Produces: `seed_demo_graph(conn: psycopg.Connection) -> SeedGraphResult`, where `SeedGraphResult` is a Pydantic model with fields `works: int`, `stages: int`, `concepts: int`, `flashcards: int`. Constant `DEMO_RESOLUTION_VERSION = "demo-seed-v1"`. CLI command `kb seed-graph`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `pipeline/tests/test_seed_graph.py`:
 
@@ -745,12 +763,12 @@ def test_seeding_twice_is_idempotent(db_conn):
         assert cur.fetchone()[0] == first.stages
 ```
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run: `cd pipeline && uv run pytest tests/test_seed_graph.py -v`
 Expected: FAIL at import — `ModuleNotFoundError: No module named 'kb.seed_graph'`.
 
-- [ ] **Step 3: Write the seed module**
+- [x] **Step 3: Write the seed module**
 
 Create `pipeline/src/kb/seed_graph.py`:
 
@@ -1221,12 +1239,12 @@ def seed_demo_graph(conn: psycopg.Connection) -> SeedGraphResult:
     )
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `cd pipeline && uv run pytest tests/test_seed_graph.py -v`
 Expected: PASS, all six tests.
 
-- [ ] **Step 5: Add the CLI command**
+- [x] **Step 5: Add the CLI command**
 
 In `pipeline/src/kb/cli.py`, add after the existing `seed` command:
 
@@ -1248,7 +1266,7 @@ def seed_graph() -> None:
     )
 ```
 
-- [ ] **Step 6: Run it end to end against the local database**
+- [x] **Step 6: Run it end to end against the local database**
 
 ```bash
 cd pipeline && uv run kb seed && uv run kb seed-graph
@@ -1258,12 +1276,12 @@ Expected: `seeded 39 works` (or the catalogue count), then
 
 Run it a second time. Expected: identical output, no duplicate-key error.
 
-- [ ] **Step 7: Run the full pipeline suite**
+- [x] **Step 7: Run the full pipeline suite**
 
 Run: `cd pipeline && uv run pytest -v`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add pipeline/src/kb/seed_graph.py pipeline/tests/test_seed_graph.py \
@@ -1294,7 +1312,7 @@ Builds the Erin app shell. `src/` is empty after Task 2; this fills it.
 - Consumes: nothing from earlier tasks.
 - Produces: a running Next.js 15 App Router app on `localhost:3000`. CSS custom properties named exactly as in `src/styles/tokens.css` below — later tasks reference these names and must not invent new ones. npm scripts `dev`, `build`, `test`, `lint`, `db:types`.
 
-- [ ] **Step 1: Install dependencies**
+- [x] **Step 1: Install dependencies**
 
 ```bash
 npm install next@15 react@19 react-dom@19
@@ -1303,7 +1321,7 @@ npm install -D @types/react @types/react-dom eslint eslint-config-next \
   @testing-library/jest-dom server-only
 ```
 
-- [ ] **Step 2: Configure package.json scripts**
+- [x] **Step 2: Configure package.json scripts**
 
 Replace the `scripts` block in `package.json`:
 
@@ -1319,7 +1337,7 @@ Replace the `scripts` block in `package.json`:
   },
 ```
 
-- [ ] **Step 3: Write the design tokens**
+- [x] **Step 3: Write the design tokens**
 
 Create `src/styles/tokens.css`. These names are the contract for every later task — no component may hard-code a colour or a spacing value.
 
@@ -1385,7 +1403,7 @@ Create `src/styles/tokens.css`. These names are the contract for every later tas
 }
 ```
 
-- [ ] **Step 4: Write the global stylesheet**
+- [x] **Step 4: Write the global stylesheet**
 
 Create `src/app/globals.css`:
 
@@ -1455,7 +1473,7 @@ a {
 }
 ```
 
-- [ ] **Step 5: Write the root layout**
+- [x] **Step 5: Write the root layout**
 
 Create `src/app/layout.tsx`. Fonts are self-hosted by `next/font` — no runtime network request, which matters because the design system's type is load-bearing and a FOUT would show the wrong face during the stamp.
 
@@ -1494,7 +1512,7 @@ export default function RootLayout({
 }
 ```
 
-- [ ] **Step 6: Write a placeholder home page**
+- [x] **Step 6: Write a placeholder home page**
 
 Create `src/app/page.tsx`. Task 7 replaces this with the real Log.
 
@@ -1508,7 +1526,7 @@ export default function Home() {
 }
 ```
 
-- [ ] **Step 7: Configure TypeScript, Next and Vitest**
+- [x] **Step 7: Configure TypeScript, Next and Vitest**
 
 Replace `tsconfig.json`:
 
@@ -1596,7 +1614,7 @@ Create `.eslintrc.json`.
 
 If `next lint` on your installed version requires flat config (`eslint.config.mjs`) instead, translate the same rule and override into that format — the behaviour is what matters, not the file name.
 
-- [ ] **Step 8: Verify the app builds and runs**
+- [x] **Step 8: Verify the app builds and runs**
 
 Run: `npm run build`
 Expected: a successful production build with no type errors.
@@ -1604,7 +1622,7 @@ Expected: a successful production build with no type errors.
 Run: `npm run dev`, then open `http://localhost:3000`.
 Expected: the heading "Erin" in warm off-white on deep ink navy. Confirm in DevTools that `body` computes to `background-color: rgb(18, 18, 27)`. Stop the dev server.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add -A
@@ -1634,13 +1652,13 @@ The one module that holds the service-role key, and the generated types that mak
 - Consumes: the schema from Task 1.
 - Produces: `getDb(): SupabaseClient<Database>` from `@/db/server`. `DEMO_LEARNER_ID: string` from `@/db/learner`. `MASTERY_THRESHOLD: number` from `@/lib/constants`. Type `Database` from `@/db/types.generated`.
 
-- [ ] **Step 1: Install the Supabase client**
+- [x] **Step 1: Install the Supabase client**
 
 ```bash
 npm install @supabase/supabase-js
 ```
 
-- [ ] **Step 2: Generate the database types**
+- [x] **Step 2: Generate the database types**
 
 With local Supabase running and the Task 1 migration applied:
 
@@ -1652,7 +1670,7 @@ Expected: `src/db/types.generated.ts` is written and contains a `Database` type 
 
 If the command errors, ensure `supabase status` reports the local stack as running.
 
-- [ ] **Step 3: Write the shared constants**
+- [x] **Step 3: Write the shared constants**
 
 Create `src/lib/constants.ts`:
 
@@ -1670,7 +1688,7 @@ Create `src/lib/constants.ts`:
 export const MASTERY_THRESHOLD = 0.7;
 ```
 
-- [ ] **Step 4: Write the learner constant**
+- [x] **Step 4: Write the learner constant**
 
 Create `src/db/learner.ts`:
 
@@ -1685,7 +1703,7 @@ Create `src/db/learner.ts`:
 export const DEMO_LEARNER_ID = '00000000-0000-4000-8000-000000000001';
 ```
 
-- [ ] **Step 5: Write the server-only database client**
+- [x] **Step 5: Write the server-only database client**
 
 Create `src/db/server.ts`:
 
@@ -1735,7 +1753,7 @@ export function getDb() {
 }
 ```
 
-- [ ] **Step 6: Document the environment variables**
+- [x] **Step 6: Document the environment variables**
 
 Append to `.env.example`:
 
@@ -1749,7 +1767,7 @@ SUPABASE_URL=http://127.0.0.1:54321
 SUPABASE_SERVICE_ROLE_KEY=
 ```
 
-- [ ] **Step 7: Verify it compiles and the guard works**
+- [x] **Step 7: Verify it compiles and the guard works**
 
 Run: `npm run build`
 Expected: PASS.
@@ -1759,7 +1777,7 @@ Expected: FAIL, with an error naming `server-only`.
 
 **Revert both edits** before continuing.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -1798,7 +1816,7 @@ The two pure functions the trail is built from. No React, no database, no async 
   - `interface LaidOutSpur { fromWaypointId: string; toWaypointId: string; x: number; y: number; }`
   - `layoutTrail(waypoints: ResolvedWaypoint[], offTrailPrereqs: Record<string, string[]>): LaidOutTrail`
 
-- [ ] **Step 1: Write the failing readiness tests**
+- [x] **Step 1: Write the failing readiness tests**
 
 Create `tests/lib/readiness.test.ts`:
 
@@ -1894,12 +1912,12 @@ describe('resolveTrail', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run: `npm test -- tests/lib/readiness.test.ts`
 Expected: FAIL — cannot resolve `@/lib/readiness`.
 
-- [ ] **Step 3: Implement readiness**
+- [x] **Step 3: Implement readiness**
 
 Create `src/lib/readiness.ts`:
 
@@ -1984,12 +2002,12 @@ export function resolveTrail(
 }
 ```
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `npm test -- tests/lib/readiness.test.ts`
 Expected: PASS, all eleven tests.
 
-- [ ] **Step 5: Write the failing layout tests**
+- [x] **Step 5: Write the failing layout tests**
 
 Create `tests/lib/trailLayout.test.ts`:
 
@@ -2055,12 +2073,12 @@ describe('layoutTrail', () => {
 });
 ```
 
-- [ ] **Step 6: Run the tests to verify they fail**
+- [x] **Step 6: Run the tests to verify they fail**
 
 Run: `npm test -- tests/lib/trailLayout.test.ts`
 Expected: FAIL — cannot resolve `@/lib/trailLayout`.
 
-- [ ] **Step 7: Implement the layout**
+- [x] **Step 7: Implement the layout**
 
 Create `src/lib/trailLayout.ts`:
 
@@ -2146,12 +2164,12 @@ export function layoutTrail(
 }
 ```
 
-- [ ] **Step 8: Run both test files to verify they pass**
+- [x] **Step 8: Run both test files to verify they pass**
 
 Run: `npm test`
 Expected: PASS, 17 tests.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add -A
@@ -2186,7 +2204,7 @@ Two screens reading real rows. The first proof that the whole chain — migratio
   - `interface CatalogueEntry { workId: string; title: string; authors: string[]; subjects: string[]; hasTrail: boolean; }`
   - `listCatalogue(): Promise<CatalogueEntry[]>`
 
-- [ ] **Step 1: Write the queries**
+- [x] **Step 1: Write the queries**
 
 **Note on database grants.** This is the first code in the project to read a table through PostgREST
 with the service-role key, rather than through `postgres` (migrations, the Python pipeline) — and
@@ -2319,7 +2337,7 @@ export async function listCatalogue(): Promise<CatalogueEntry[]> {
 }
 ```
 
-- [ ] **Step 2: Write the Log**
+- [x] **Step 2: Write the Log**
 
 Replace `src/app/page.tsx`.
 
@@ -2456,7 +2474,7 @@ Create `src/app/page.module.css`:
 }
 ```
 
-- [ ] **Step 3: Write the library**
+- [x] **Step 3: Write the library**
 
 Create `src/app/library/page.tsx`:
 
@@ -2568,7 +2586,7 @@ Create `src/app/library/library.module.css`:
 }
 ```
 
-- [ ] **Step 4: Verify against the real database**
+- [x] **Step 4: Verify against the real database**
 
 Ensure the environment is ready:
 ```bash
@@ -2589,12 +2607,12 @@ Expected: all 39 works, with those two linked and the rest marked "Not yet inges
 
 Stop the dev server.
 
-- [ ] **Step 5: Verify the build**
+- [x] **Step 5: Verify the build**
 
 Run: `npm run build && npm run lint`
 Expected: PASS both.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -2627,7 +2645,7 @@ The topographic trail — the core screen, and the payoff for the layout work in
   - `getTrail(workId: string): Promise<TrailData | null>`
   - `<Trail data={...} />` — a Server Component taking `TrailData`
 
-- [ ] **Step 1: Write the failing component tests**
+- [x] **Step 1: Write the failing component tests**
 
 Create `tests/components/Trail.test.tsx`:
 
@@ -2733,7 +2751,7 @@ describe('Trail', () => {
 });
 ```
 
-- [ ] **Step 2: Add the jest-dom matchers to Vitest**
+- [x] **Step 2: Add the jest-dom matchers to Vitest**
 
 Create `tests/setup.ts`:
 
@@ -2747,12 +2765,12 @@ Add to `vitest.config.ts` inside `test`:
     setupFiles: ['./tests/setup.ts'],
 ```
 
-- [ ] **Step 3: Run the tests to verify they fail**
+- [x] **Step 3: Run the tests to verify they fail**
 
 Run: `npm test -- tests/components/Trail.test.tsx`
 Expected: FAIL — cannot resolve `@/components/Trail/Trail`.
 
-- [ ] **Step 4: Write the waypoint queries**
+- [x] **Step 4: Write the waypoint queries**
 
 Create `src/db/queries/waypoints.ts`:
 
@@ -2896,7 +2914,7 @@ export async function getTrail(workId: string): Promise<TrailData | null> {
 }
 ```
 
-- [ ] **Step 5: Write the trail components**
+- [x] **Step 5: Write the trail components**
 
 Create `src/components/Trail/WaypointNode.tsx`:
 
@@ -3195,7 +3213,7 @@ Create `src/components/Trail/Trail.module.css`:
 }
 ```
 
-- [ ] **Step 6: Write the trail page**
+- [x] **Step 6: Write the trail page**
 
 Create `src/app/trail/[workId]/page.tsx`:
 
@@ -3265,12 +3283,12 @@ Create `src/app/trail/[workId]/trail.module.css`:
 }
 ```
 
-- [ ] **Step 7: Run the tests to verify they pass**
+- [x] **Step 7: Run the tests to verify they pass**
 
 Run: `npm test`
 Expected: PASS — all 24 tests across the three files.
 
-- [ ] **Step 8: Verify against the real database**
+- [x] **Step 8: Verify against the real database**
 
 ```bash
 npm run dev
@@ -3290,12 +3308,12 @@ Expected: the active waypoint no longer pulses.
 
 Stop the dev server.
 
-- [ ] **Step 9: Verify the build and lint**
+- [x] **Step 9: Verify the build and lint**
 
 Run: `npm run build && npm run lint`
 Expected: PASS both.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add -A
@@ -3314,6 +3332,12 @@ padlock, per the voice rule that locked states read as invitations."
 
 ## Definition of done
 
+> **All met when this plan completed.** Three no longer describe the app, because
+> the screens they name were replaced afterwards: `/` is Today rather than a list
+> of trails, there is no `/trail/<id>` route, and `npm test` now runs 18 tests
+> rather than 24 — the Trail component tests went with the components they
+> covered, and `freshness.test.ts` arrived. The migration count is now seven.
+
 - `supabase db reset` applies five migrations and yields the full v0 schema with RLS on all 25 tables.
 - `cd pipeline && uv run pytest` passes, including the six new seed-graph tests.
 - `uv run kb seed && uv run kb seed-graph` is idempotent and reports 4 waypoints across 2 trails.
@@ -3327,3 +3351,21 @@ padlock, per the voice rule that locked states read as invitations."
 The waypoint loop: the brief with inline detour excerpts, the card gate with batched grading, the log entry with per-concept grading, the Stamp and the draft mark, and writes to `concept_mastery`. Spec §5.3, §5.4 and §7.
 
 At that point the loop closes and slice 1 is complete.
+
+> **Delivered 2026-08-06, with one omission and one caveat.**
+>
+> | Item | State |
+> |---|---|
+> | The brief | ✅ `/quest/[stageId]` — concepts lead, source text collapsed |
+> | The written answer, graded per concept | ✅ `/quest/[stageId]/prove` |
+> | The Stamp and the draft mark | ✅ result screen: score ring, what landed, what is missing |
+> | Writes to `concept_mastery` | ✅ `POST /api/quests/[stageId]/grade` |
+> | **The card gate with batched grading** | ❌ **not built.** `flashcards` and `flashcard_concepts` remain empty; nothing generates cards |
+>
+> **The caveat, which matters more than the omission:** grading is
+> `lib/grading.ts` — deterministic vocabulary overlap against each concept's
+> definition. It is not comprehension, every result carries `offline: true`, and
+> the result screen says so to the learner. `OPENROUTER_API_KEY` is unset.
+>
+> So the loop closes mechanically, but slice 1 is **not** complete: it is
+> complete once a model grades the answer and the card gate exists.
