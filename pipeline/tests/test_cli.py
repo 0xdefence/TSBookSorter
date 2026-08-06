@@ -1,9 +1,11 @@
 import re
 
+import psycopg
 import pytest
 from typer.testing import CliRunner
 
 from kb.cli import app, ingest_source
+from kb.config import get_settings
 from kb.parsing.base import ParseError
 from tests.fixtures.make_epub import write_epub
 
@@ -75,11 +77,9 @@ def test_unsupported_source_raises(db_conn, tmp_path):
         ingest_source(db_conn, unsupported)
 
 
-def test_ingest_cli_with_known_work_title_links_the_document(db_conn, tmp_path):
+def test_ingest_cli_with_known_work_title_links_the_document(committed_work, tmp_path):
     path = write_epub(tmp_path / "book.epub")
-    with db_conn.cursor() as cur:
-        cur.execute("select id, title from works order by title limit 1")
-        work_id, work_title = cur.fetchone()
+    work_id, work_title = committed_work
 
     result = runner.invoke(app, ["ingest", str(path), "--work-title", work_title])
 
@@ -87,7 +87,7 @@ def test_ingest_cli_with_known_work_title_links_the_document(db_conn, tmp_path):
     match = _DOCUMENT_ID.search(result.output)
     assert match is not None, result.output
 
-    with db_conn.cursor() as cur:
+    with psycopg.connect(get_settings().database_url) as conn, conn.cursor() as cur:
         cur.execute("select work_id from documents where id = %s", (match.group(1),))
         assert cur.fetchone()[0] == work_id
 

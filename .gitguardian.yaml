@@ -7,6 +7,14 @@
 #
 # Deliberately narrow: paths are named individually rather than excluding
 # directories, so a genuine secret added to a neighbouring file is still caught.
+#
+# IMPORTANT — this file does not silence the PR check. It is read by ggshield
+# (pre-commit and local scans) only; the GitGuardian GitHub App evaluates pull
+# requests against ignore rules configured in the GitGuardian dashboard, which
+# it cannot learn from the repository. The `.github/workflows/ci.yml` entry
+# below is therefore honoured locally while the same finding still fails the
+# PR check, which is exactly what happened on PR #4. Clearing it requires
+# marking the incident as a false positive in the dashboard.
 
 version: 2
 
