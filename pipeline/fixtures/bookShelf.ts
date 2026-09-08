@@ -1,7 +1,8 @@
-import { Book } from "./types";
+import { Book } from "../types/types";
 
 export const bookShelf: Book[] = [
     {
+        bookID: '6f485bda-dc5f-4263-81a5-d988b7c548d1',
         bookTitle: 'AI and Machine Learning for Coders',
         authorName: ['Laurence Moroney'],
         subject: ['AI', 'Machine Learning', 'PyTorch', 'Python'],
@@ -11,6 +12,7 @@ export const bookShelf: Book[] = [
         pagesRead: 15,
     },
     {
+        bookID: '427f40bc-ac5a-42c8-bcc9-e934a43a354a',
         bookTitle: 'Architecting AI Software Systems',
         authorName: ['Anastasios N. Bamparas'],
         subject: ['AI', 'Software Architecture', 'Systems Design'],
@@ -20,6 +22,7 @@ export const bookShelf: Book[] = [
         pagesRead: 1,
     },
     {
+        bookID: 'eca8e862-6beb-41b3-95f9-4ce0e0bfb12a',
         bookTitle: 'Architecting ASP.NET Core Applications',
         authorName: ['Carl-Hugo Marcotte'],
         subject: ['C#', '.NET Core', 'Software Architecture'],
@@ -29,6 +32,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '3e39e156-1210-4f03-9fe4-f522e592f52c',
         bookTitle: 'Architectural Patterns and Techniques for Developing IoT Solutions',
         authorName: ['Charles Bell'],
         subject: ['IoT', 'Software Architecture', 'Hardware'],
@@ -38,6 +42,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '765df051-e488-4995-bc83-cc6238564583',
         bookTitle: 'The Art of Writing Efficient Programs',
         authorName: ['Fedor G. Pikus'],
         subject: ['C++', 'Performance', 'Optimization'],
@@ -47,6 +52,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '08b5eca8-f6d2-41bd-9a68-524a32b8a5f7',
         bookTitle: 'Building Applications with AI Agents: Designing and Implementing Multi-Agent Systems',
         authorName: ['Marco L. Faustini'],
         subject: ['AI', 'Agents', 'Multi-Agent Systems'],
@@ -56,6 +62,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '4d9da239-f7da-4f90-84c8-2f75a95f39f3',
         bookTitle: 'Clean Architecture with Python',
         authorName: ['Leonardo Giordani'],
         subject: ['Python', 'Software Architecture', 'Clean Code'],
@@ -65,6 +72,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'd1007981-3f6c-4845-bea2-f30867bf8725',
         bookTitle: 'Clean Code in Python',
         authorName: ['Mariano Anaya'],
         subject: ['Python', 'Clean Code', 'Best Practices'],
@@ -74,6 +82,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '9e94bd3b-671a-4c2b-b038-b5122dc46ab1',
         bookTitle: 'Computer Systems: A Programmer\'s Perspective (2nd Edition)',
         authorName: ['Randal E. Bryant', 'David R. O\'Hallaron'],
         subject: ['Computer Architecture', 'C', 'Systems Programming'],
@@ -83,6 +92,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'c01eece7-5567-4f83-8ba2-87c4e7626740',
         bookTitle: 'C++ Programmer\'s Mindset',
         authorName: ['Vicente J. Botet Escriba'],
         subject: ['C++', 'Software Engineering', 'Programming Philosophy'],
@@ -92,6 +102,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'e943f66e-4fca-4f23-9ab8-d6c23b91a732',
         bookTitle: 'Crafting Engineering Strategy: How Thoughtful Decisions Solve Complex Problems',
         authorName: ['Joy Heron'],
         subject: ['Engineering Management', 'Strategy', 'Leadership'],
@@ -101,6 +112,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '3cc0b399-8b42-4d4c-9a6d-29a7592473cf',
         bookTitle: 'Developer\'s Playbook for Large Language Model Security',
         authorName: ['Steve Wilson'],
         subject: ['Cybersecurity', 'LLMs', 'AI Security'],
@@ -110,6 +122,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '7815e71c-de99-4b36-ad25-c32ddbda6041',
         bookTitle: 'A Common-Sense Guide to Data Structures and Algorithms',
         authorName: ['Jay Wengrow'],
         subject: ['Algorithms', 'Data Structures', 'Computer Science'],
@@ -119,6 +132,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'cccd0998-b285-4f8c-bcd7-34f801a2522b',
         bookTitle: 'Domain-Driven Design with Golang',
         authorName: ['Matthew Boyle'],
         subject: ['Go', 'Domain-Driven Design', 'Architecture'],
@@ -128,6 +142,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '9878ff80-007a-4389-8e10-fd49555a4eef',
         bookTitle: 'Domain-Driven Refactoring',
         authorName: ['Wladyslaw Kozlowski'],
         subject: ['Refactoring', 'Domain-Driven Design', 'Architecture'],
@@ -137,6 +152,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '64839fa9-67cf-4508-9ef7-33b71b86db2b',
         bookTitle: 'The Engineering Executive\'s Primer: Impactful Technical Leadership',
         authorName: ['Will Larson'],
         subject: ['Engineering Management', 'Leadership', 'Exec'],
@@ -146,6 +162,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '3289c546-a2e5-4aed-8489-ca9ba53cc8f0',
         bookTitle: 'Generative AI Design Patterns',
         authorName: ['Jason L. Perry'],
         subject: ['AI', 'Generative AI', 'Architecture'],
@@ -155,6 +172,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '47d7c356-22e8-4245-b225-e1a0f3cbd02c',
         bookTitle: 'Get Your Hands Dirty on Clean Architecture',
         authorName: ['Tom Hombergs'],
         subject: ['Software Architecture', 'Java', 'Design Patterns'],
@@ -164,6 +182,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'd5c69ad4-7e96-4f0c-ac3c-5ea6385f9845',
         bookTitle: 'Grokking Algorithms',
         authorName: ['Aditya Bhargava'],
         subject: ['Algorithms', 'Data Structures', 'Python'],
@@ -173,6 +192,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'b970024b-6be0-47c0-93fe-e43d7b1caad3',
         bookTitle: 'Hands-On Large Language Models',
         authorName: ['Jay Alammar', 'Maarten Grootendorst'],
         subject: ['AI', 'LLMs', 'NLP', 'Python'],
@@ -182,6 +202,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'e6e8b95b-3620-426c-a95f-5d98ad2a5e31',
         bookTitle: 'Hands-On Machine Learning with Scikit-Learn and PyTorch',
         authorName: ['Sebastian Raschka', 'Yuxi (Hayden) Liu'],
         subject: ['Machine Learning', 'Deep Learning', 'PyTorch'],
@@ -191,6 +212,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '92965f44-acfd-440b-8520-c5e077884d6e',
         bookTitle: 'Hands-On Software Engineering with Python',
         authorName: ['Brian Allbee'],
         subject: ['Python', 'Software Engineering', 'SDLC'],
@@ -200,6 +222,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '03fb2847-b14f-427e-a7bc-d48031554d7f',
         bookTitle: 'Layered Design for Ruby on Rails Applications',
         authorName: ['Vladimir Dementyev'],
         subject: ['Ruby on Rails', 'Software Architecture', 'Ruby'],
@@ -209,6 +232,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '3214e3ef-c9ba-4c01-8548-28463e7142d1',
         bookTitle: 'Learning LangChain',
         authorName: ['Ben Auffarth'],
         subject: ['AI', 'LLMs', 'LangChain', 'Python'],
@@ -218,6 +242,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '51d083e9-a81c-410d-8622-933a37d70131',
         bookTitle: 'LLMOps: Managing Large Language Models in Production',
         authorName: ['Phil Winder'],
         subject: ['AI', 'LLMOps', 'DevOps', 'Machine Learning'],
@@ -227,6 +252,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '8bd2bb5e-d14b-4ab1-84e3-911d0b4c8418',
         bookTitle: 'Microservices with Go',
         authorName: ['Alexander Matyushentsev', 'Yury Shvetsov'],
         subject: ['Go', 'Microservices', 'Distributed Systems'],
@@ -236,6 +262,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'dc21a70d-67ab-4207-82be-8d03a8f31c7f',
         bookTitle: 'Platform Engineering for Architects',
         authorName: ['Tidhar Klein Orbach'],
         subject: ['Platform Engineering', 'DevOps', 'Architecture'],
@@ -245,6 +272,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'eebbb802-72c0-44db-b107-9afd09a8ef70',
         bookTitle: 'Practical Serverless and Microservices with C#',
         authorName: ['Fiodar Sazanavets'],
         subject: ['C#', 'Serverless', 'Microservices', 'Azure'],
@@ -254,6 +282,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'abfc805f-ab9c-41e0-bb1c-99d504157564',
         bookTitle: 'Pragmatic Microservices with C# and Azure',
         authorName: ['Christian Horsdal Gammelgaard'],
         subject: ['C#', 'Azure', 'Microservices'],
@@ -263,6 +292,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'ecb89465-c199-41c5-97c5-a2df7aac657a',
         bookTitle: 'Prompt Engineering for Generative AI',
         authorName: ['James Phoenix', 'Mike Taylor'],
         subject: ['AI', 'Prompt Engineering', 'LLMs'],
@@ -272,6 +302,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '7598ae97-f45e-4168-9018-0f2a658b5d8f',
         bookTitle: 'Python Object-Oriented Programming (Fifth Edition)',
         authorName: ['Steven F. Lott', 'Dusty Phillips'],
         subject: ['Python', 'OOP', 'Object-Oriented Programming'],
@@ -281,6 +312,7 @@ export const bookShelf: Book[] = [
         pagesRead: 2,
     },
     {
+        bookID: 'f8cf0e9f-1c4e-41bc-b22e-b8020cfa76f1',
         bookTitle: 'Software Architecture Patterns for Serverless Systems',
         authorName: ['John Gilbert'],
         subject: ['Serverless', 'Software Architecture', 'Cloud Computing'],
@@ -290,6 +322,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '18850bea-c5e4-435e-acb9-921fb8f4f7cd',
         bookTitle: 'Software Architecture with C# 12 and .NET 8',
         authorName: ['Gabriel Baptista', 'Francesco Abbruzzese'],
         subject: ['C#', '.NET', 'Software Architecture'],
@@ -299,6 +332,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '0fdf2429-4f2c-47cf-a0e4-e29caae543c5',
         bookTitle: 'Software Architecture with C++',
         authorName: ['Adrian Ostrowski', 'Piotr Gaczkowski'],
         subject: ['C++', 'Software Architecture', 'Design Patterns'],
@@ -308,6 +342,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'd4908477-32f2-484c-bcd4-254770a9f8ec',
         bookTitle: 'Software Architecture with Kotlin',
         authorName: ['Milen Dyankov'],
         subject: ['Kotlin', 'Software Architecture', 'JVM'],
@@ -317,6 +352,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '5a468361-b261-4a70-ba03-7276d7f7d5d2',
         bookTitle: 'Software Architecture with Spring',
         authorName: ['Rajesh RV'],
         subject: ['Java', 'Spring Boot', 'Software Architecture'],
@@ -326,6 +362,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: 'f313cbde-2a06-4030-b508-f8a635c020f4',
         bookTitle: 'Software Testing Strategies',
         authorName: ['Matthew Heusser'],
         subject: ['QA', 'Software Testing', 'TDD'],
@@ -335,6 +372,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '3574f9e8-371d-4c81-853e-6a0a158c9755',
         bookTitle: 'System Design Guide for Software Professionals',
         authorName: ['NK Ashish'],
         subject: ['System Design', 'Software Architecture', 'Interviews'],
@@ -344,6 +382,7 @@ export const bookShelf: Book[] = [
         pagesRead: 0,
     },
     {
+        bookID: '30bc1ec5-a224-4ab6-95a6-9cd99cc6e49f',
         bookTitle: 'Visualizing Generative AI: How AI Paints, Writes, and Assists',
         authorName: ['David Clinton'],
         subject: ['AI', 'Generative AI', 'Data Visualization'],

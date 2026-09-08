@@ -1,0 +1,47 @@
+{
+  "name": "tsbooksorter",
+  "version": "1.0.0",
+  "description": "TS Book Cataloguer",
+  "main": "index.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:types": "supabase gen types typescript --local --schema public > src/db/types.generated.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xdefence/TSBookSorter.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/0xdefence/TSBookSorter/issues"
+  },
+  "homepage": "https://github.com/0xdefence/TSBookSorter#readme",
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.22",
+    "jsdom": "^30.0.1",
+    "server-only": "^0.0.1",
+    "tsx": "^4.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.1",
+    "next": "^15.5.22",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

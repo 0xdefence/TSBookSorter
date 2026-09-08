@@ -1,0 +1,61 @@
+/* Glass is used in exactly one place in this app: here, where content scrolls
+ * beneath a fixed layer and the boundary genuinely needs to read. Anywhere
+ * else it would be decoration. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  flex: none;
+  display: flex;
+  padding: var(--space-1) var(--space-2);
+  padding-bottom: max(var(--space-1), env(safe-area-inset-bottom));
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--line);
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-half);
+  min-height: var(--tap-min);
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.tab:hover {
+  color: var(--text-secondary);
+}
+
+.active,
+.active:hover {
+  color: var(--accent);
+}
+
+.icon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The one stroke weight, from the token. Presentation attributes cannot
+   * resolve var(), so it has to live here — which is also the only place it
+   * can be changed once for every icon. */
+  stroke-width: var(--stroke);
+}
+
+.label {
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "process",
+        "property": "env",
+        "message": "Read SUPABASE_SERVICE_ROLE_KEY only in src/db/server.ts, which is marked server-only. Anywhere else risks inlining the key into the client bundle."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/db/server.ts"],
+      "rules": { "no-restricted-properties": "off" }
+    }
+  ]
+}

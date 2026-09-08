@@ -1,0 +1,191 @@
+.today {
+  padding-bottom: var(--space-4);
+  animation: fadeUp var(--dur-slow) var(--ease-out);
+}
+
+.header {
+  padding: var(--space-2) var(--gutter) 0;
+}
+
+.greeting {
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+}
+
+.section {
+  padding: var(--space-3) var(--gutter) 0;
+}
+
+.section > h2 {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+/* ------------------------------------------------------------ continue */
+
+/* The one card on the screen that carries elevation. Everything else is flat
+ * on the canvas, so this reads as the thing to do without needing a colour. */
+.continue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-card);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+
+.continue:hover {
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-raised);
+}
+
+.continueTitle {
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.continueMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-muted);
+}
+
+/* The count never wraps; the book title truncates instead. Left to flex's
+ * defaults, a long title squeezed "2 concepts" onto two lines and stranded the
+ * separator dot in the middle of nowhere. */
+.conceptCount {
+  flex: none;
+  white-space: nowrap;
+}
+
+.metaPath {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--text-subtle);
+}
+
+.continueAction {
+  margin-top: var(--space-1);
+  font-size: var(--text-sub);
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+}
+
+.seePath {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 0 var(--space-half);
+  font-size: var(--text-footnote);
+  color: var(--text-muted);
+}
+
+.seePath:hover {
+  color: var(--text-secondary);
+}
+
+.pathProgress {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-subtle);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--text-sub);
+  line-height: var(--leading-body);
+  color: var(--text-muted);
+}
+
+/* -------------------------------------------------------------- review */
+
+.review {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reviewItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: var(--space-1) var(--space-half);
+  border-bottom: 1px solid var(--line);
+  transition: background var(--dur) var(--ease-out);
+}
+
+a.reviewItem:hover {
+  background: var(--surface-hover);
+}
+
+.reviewName {
+  font-size: var(--text-sub);
+  color: var(--text);
+}
+
+/* Age is metadata, not an alarm. It stays neutral however old it gets — a
+ * concept turning red for being three weeks old would make the section feel
+ * like a debt collector. */
+.reviewAge {
+  flex: none;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-subtle);
+}
+
+/* ---------------------------------------------------------------- week */
+
+.weekLine {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sub);
+  color: var(--text-muted);
+}
+
+.weekCount {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+
+.meter {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width var(--dur) var(--ease-out);
+}

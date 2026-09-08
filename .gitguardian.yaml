@@ -1,0 +1,40 @@
+# GitGuardian configuration.
+#
+# The exclusions below are for credential-shaped strings that are not
+# credentials. Each one is a throwaway or documented local default, and none
+# grants access to anything. Real secrets live in .env, which is git-ignored
+# and additionally guarded by the "No committed secrets" CI job.
+#
+# Deliberately narrow: paths are named individually rather than excluding
+# directories, so a genuine secret added to a neighbouring file is still caught.
+#
+# IMPORTANT — this file does not silence the PR check. It is read by ggshield
+# (pre-commit and local scans) only; the GitGuardian GitHub App evaluates pull
+# requests against ignore rules configured in the GitGuardian dashboard, which
+# it cannot learn from the repository. The `.github/workflows/ci.yml` entry
+# below is therefore honoured locally while the same finding still fails the
+# PR check, which is exactly what happened on PR #4. Clearing it requires
+# marking the incident as a false positive in the dashboard.
+
+version: 2
+
+secret:
+  ignored-paths:
+    # Placeholder template. Contains the local Supabase default
+    # (postgres:postgres@127.0.0.1:54322) and <angle-bracket> stand-ins for
+    # every hosted value. No live credential is present by construction.
+    - ".env.example"
+
+    # CI service container. The Postgres instance it describes is created and
+    # destroyed inside a single workflow run and is unreachable from anywhere
+    # else, so its credentials protect nothing.
+    - ".github/workflows/ci.yml"
+
+  ignored-matches:
+    - name: "Local Supabase default credentials"
+      # postgres:postgres on the loopback interface — the documented default
+      # printed by `supabase start`, identical on every developer machine.
+      match: "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+
+    - name: "CI service-container credentials"
+      match: "postgresql://postgres:postgres@localhost:5432/postgres"

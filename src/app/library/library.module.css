@@ -1,0 +1,144 @@
+.main {
+  padding: var(--space-3) var(--gutter) var(--space-5);
+  animation: fadeUp var(--dur-slow) var(--ease-out);
+}
+
+.header {
+  margin-bottom: var(--space-3);
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+.subtitle {
+  margin: var(--space-half) 0 0;
+  font-size: var(--text-footnote);
+  color: var(--text-muted);
+}
+
+.subtitle .data {
+  color: var(--text-secondary);
+}
+
+.section {
+  margin-top: var(--space-4);
+}
+
+.main h2 {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+/* --------------------------------------------------------------- paths */
+
+.paths {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.path {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-sm);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+
+.path:hover {
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-card);
+}
+
+.pathHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pathTitle {
+  font-size: var(--text-callout);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.count {
+  flex: none;
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.authors {
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+}
+
+/* Progress as distance, not just a fraction. The fraction gives the number;
+ * the bar gives how far. */
+.meter {
+  display: block;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width var(--dur) var(--ease-out);
+}
+
+.next {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+}
+
+.nextLabel {
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------- shelf */
+
+.shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shelfItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shelfTitle {
+  font-size: var(--text-footnote);
+  color: var(--text-subtle);
+}

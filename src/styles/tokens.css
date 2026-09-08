@@ -1,0 +1,235 @@
+/* The Erin design system.
+ *
+ * Editorial minimalism: a warm neutral canvas, near-black type, one accent
+ * that only ever appears to mean something. Nothing in the app hardcodes a
+ * colour, a space, a radius, a shadow or a duration — it comes from here.
+ *
+ * The four rules that hold it together:
+ *
+ *   1. NEUTRAL FIRST. Colour is reserved for meaning. A screen with no state
+ *      to report is entirely neutral, and that is correct, not unfinished.
+ *   2. ONE ACCENT. Blood orange — Erin's colour. It marks what is live and
+ *      what you can act on, nothing else. Success, warning and error are
+ *      semantic and rare; they are not brand colours and never decorate.
+ *   3. WEIGHT OVER COLOUR. Hierarchy comes from type size, spacing and
+ *      neutral value. Reaching for a colour to make something stand out is
+ *      the sign that the spacing is wrong.
+ *   4. LIGHT AND DARK ARE THE SAME SYSTEM. Every semantic token is defined in
+ *      both. Dark mode is not a filter over light mode; it is the same set of
+ *      decisions with a different ground.
+ *
+ * Spacing is a strict 8pt scale with a 4pt half-step. Type is set in rem
+ * against a 16px root so Dynamic Type and browser zoom both scale it.
+ */
+
+:root {
+  /* Light is the app's default at every viewport, regardless of what the OS
+   * prefers. Dark is a choice the learner makes with the toggle, and that
+   * choice is remembered — see components/Shell/ThemeToggle. */
+  color-scheme: light;
+
+  /* ================================================================
+   * NEUTRALS — light
+   * A warm canvas. Pure white reads clinical and makes long reading
+   * sessions tiring; the paper here has a little warmth in it.
+   * ============================================================== */
+  --canvas: #faf8f5;         /* the page */
+  --surface: #ffffff;        /* cards lifted off the page */
+  --surface-sunk: #f2efe9;   /* wells: code, quotes, inputs, empty meters */
+  --surface-hover: #f6f3ee;
+
+  --line: #e6e1d8;           /* hairline borders */
+  --line-strong: #d6d0c4;    /* borders that need to be seen */
+
+  --text: #1a1917;           /* near-black, warm */
+  --text-secondary: #5c5850; /* supporting prose */
+  --text-muted: #8a8479;     /* labels, captions, metadata */
+  --text-subtle: #a8a196;    /* placeholders, disabled, counters */
+
+  /* ================================================================
+   * ACCENT — one colour, blood orange
+   * Erin's colour. Deep and red-leaning rather than a bright signal
+   * orange, so it reads as considered against the warm canvas instead
+   * of as a warning. It means "live" or "actionable": the current
+   * step, the primary button, the selected tab. Never decoration.
+   *
+   * Held dark enough that white sits on it above 4.5:1, which is what
+   * lets the same value serve as both a fill and a text colour.
+   * ============================================================== */
+  --accent: #c1440e;
+  --accent-hover: #a33809;
+  --accent-soft: #fbeadf;    /* tinted fills behind accent text */
+  --accent-line: #f0c5ac;
+  --accent-on: #ffffff;      /* text sitting ON the accent */
+
+  /* ================================================================
+   * SEMANTIC — meaning only, never brand
+   * ============================================================== */
+  --success: #3f7d5c;        /* natural green — mastered, verified */
+  --success-soft: #e8f1eb;
+  --success-line: #bcd7c7;
+
+  --warning: #9c6f22;        /* warm amber — a gap, not a failure */
+  --warning-soft: #f7efdf;
+
+  --error: #a4483d;          /* muted red — genuinely wrong */
+  --error-soft: #f7e9e7;
+
+  /* The progress-grid ramp: neutral at rest, accent as it fills. */
+  --grid-0: #efece6;
+  --grid-1: #f7d8c6;
+  --grid-2: #eda87c;
+  --grid-3: #d96a35;
+  --grid-4: #c1440e;
+
+  /* ================================================================
+   * ELEVATION — soft, and only when it earns its place
+   * ============================================================== */
+  --shadow-sm: 0 1px 2px rgba(26, 25, 23, 0.04);
+  --shadow-card: 0 1px 2px rgba(26, 25, 23, 0.03), 0 8px 24px -14px rgba(26, 25, 23, 0.12);
+  --shadow-raised: 0 2px 4px rgba(26, 25, 23, 0.04), 0 16px 40px -20px rgba(26, 25, 23, 0.18);
+  --shadow-nav: 0 -1px 0 var(--line);
+
+  /* Glass, used only where content must scroll beneath a fixed layer. */
+  --glass: rgba(250, 248, 245, 0.82);
+  --glass-blur: saturate(180%) blur(20px);
+
+  /* ================================================================
+   * TYPE
+   * Serif is reserved for hero and milestone moments. Everything you
+   * operate — labels, buttons, nav, body — is the interface face.
+   * ============================================================== */
+  --font-serif: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-sans: var(--font-ui-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, monospace;
+
+  --text-hero: 2.5rem;      /* 40 — milestone screens only */
+  --text-display: 2rem;     /* 32 — screen titles */
+  --text-title: 1.5rem;     /* 24 — section titles, quest names */
+  --text-lead: 1.3125rem;   /* 21 — the AI's voice, prompts */
+  --text-body: 1.0625rem;   /* 17 — iOS body. The default. */
+  --text-callout: 1rem;     /* 16 */
+  --text-sub: 0.9375rem;    /* 15 — supporting */
+  --text-footnote: 0.8125rem; /* 13 — captions, metadata */
+  --text-caption: 0.75rem;  /* 12 — the smallest permitted */
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-body: 1.55;
+  --leading-relaxed: 1.65;
+
+  --tracking-tight: -0.02em;  /* large display type only */
+  --tracking-label: 0.06em;   /* uppercase labels */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* ================================================================
+   * SPACE — 8pt, with a 4pt half-step
+   * ============================================================== */
+  --space-half: 0.25rem; /* 4 */
+  --space-1: 0.5rem;     /* 8 */
+  --space-2: 1rem;       /* 16 */
+  --space-3: 1.5rem;     /* 24 */
+  --space-4: 2rem;       /* 32 */
+  --space-5: 2.5rem;     /* 40 */
+  --space-6: 3rem;       /* 48 */
+  --space-8: 4rem;       /* 64 */
+  --space-10: 5rem;      /* 80 */
+
+  --gutter: var(--space-3);  /* the app column's horizontal inset */
+
+  /* ================================================================
+   * SHAPE
+   * ============================================================== */
+  --radius-xs: 0.5rem;    /* 8 — tags */
+  --radius-sm: 0.75rem;   /* 12 — chips, small controls */
+  --radius-md: 1rem;      /* 16 — buttons, inputs */
+  --radius-lg: 1.25rem;   /* 20 — cards */
+  --radius-xl: 1.75rem;   /* 28 — hero cards, sheets */
+  --radius-pill: 999px;
+
+  --stroke: 1.5px;        /* every outline icon, one weight */
+  --tap-min: 2.75rem;     /* 44 — the smallest touch target permitted */
+
+  --column: 28rem;        /* 448 — the app's reading measure */
+
+  /* ================================================================
+   * MOTION — 200–300ms, spring-ish, never bouncy
+   * ============================================================== */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur: 240ms;
+  --dur-slow: 300ms;
+  --dur-ring: 900ms;   /* the one deliberately slower move: a score filling */
+}
+
+/* ==================================================================
+ * DARK — a choice, not a default
+ *
+ * There is deliberately no `prefers-color-scheme` block. The app opens
+ * light for everyone; dark is applied only when the learner asks for
+ * it, and ThemeToggle writes that choice to the root element before
+ * first paint so there is no flash of the wrong theme.
+ *
+ * Every semantic token below is redefined — dark is the same set of
+ * decisions on a different ground, not a filter over the light values.
+ * The accent lifts to a brighter blood orange because the deep one
+ * loses its contrast against a dark canvas, and the ink that sits on
+ * it flips to near-black.
+ * ================================================================ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --canvas: #131311;
+  --surface: #1c1c1a;
+  --surface-sunk: #232320;
+  --surface-hover: #262623;
+
+  --line: #2e2e2a;
+  --line-strong: #3f3f3a;
+
+  --text: #f2efe9;
+  --text-secondary: #b8b3a9;
+  --text-muted: #8d887e;
+  --text-subtle: #6b675f;
+
+  --accent: #f2734a;
+  --accent-hover: #ff8b66;
+  --accent-soft: rgba(242, 115, 74, 0.14);
+  --accent-line: rgba(242, 115, 74, 0.32);
+  --accent-on: #1a0d07;
+
+  --success: #7ab894;
+  --success-soft: rgba(122, 184, 148, 0.13);
+  --success-line: rgba(122, 184, 148, 0.3);
+
+  --warning: #d9ad5f;
+  --warning-soft: rgba(217, 173, 95, 0.13);
+
+  --error: #d68477;
+  --error-soft: rgba(214, 132, 119, 0.13);
+
+  --grid-0: #232320;
+  --grid-1: #4a2a1c;
+  --grid-2: #7d4227;
+  --grid-3: #b85f36;
+  --grid-4: #f2734a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -14px rgba(0, 0, 0, 0.5);
+  --shadow-raised: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.6);
+
+  --glass: rgba(19, 19, 17, 0.82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur: 1ms;
+    --dur-slow: 1ms;
+    --dur-ring: 1ms;
+  }
+}
